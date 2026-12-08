@@ -93,9 +93,8 @@ input {
 }
 .count { font-size: clamp(1.6rem, 6vmin, 3rem); font-weight: 800; text-align: center; letter-spacing: 0.04em; padding-bottom: 0.75rem; border-bottom: 4px solid #000; }
 .rows { list-style: none; margin: 0; padding: 0; }
-.rows li { display: flex; gap: 1.25rem; padding: 1rem 0; border-bottom: 2px solid #000; }
-.size { flex: none; width: 7.5rem; font-weight: 800; font-size: clamp(1rem, 3.5vmin, 1.6rem); }
-.qty { display: block; font-size: 1.5em; }
+.rows li { --indent: clamp(2.6rem, 9vmin, 4.4rem); padding: 1rem 0 1rem var(--indent); border-bottom: 2px solid #000; }
+.qty { display: inline-block; width: var(--indent); margin-left: calc(-1 * var(--indent)); }
 .name { font-size: clamp(1.4rem, 5vmin, 2.4rem); font-weight: 800; line-height: 1.1; }
 .opts { font-size: clamp(1.15rem, 4vmin, 1.9rem); margin-top: 0.25rem; }
 .tops { font-size: clamp(1.15rem, 4vmin, 1.9rem); font-weight: 700; margin-top: 0.15rem; }

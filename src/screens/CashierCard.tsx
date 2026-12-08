@@ -58,17 +58,13 @@ export function CashierCard({ lines, onEdit, onSplit, onFinish }: Props) {
       <ol className="rows">
         {rows.map((r) => (
           <li key={r.key}>
-            <div className="size">
-              {r.size === 'LRG' ? 'LARGE' : 'REGULAR'}
-              {r.qty > 1 && <span className="qty"> ×{r.qty}</span>}
+            <div className="name">
+              <span className="qty">{r.qty} ×</span> {r.size === 'LRG' ? 'LARGE' : 'REGULAR'} {r.drink}
             </div>
-            <div className="what">
-              <div className="name">{r.drink}</div>
-              <div className="opts">
-                {sugarLabel(r.sugar)} · {iceLabel(r.ice)}
-              </div>
-              {r.toppings.length > 0 && <div className="tops">+ {r.toppings.join(', ')}</div>}
+            <div className="opts">
+              {sugarLabel(r.sugar)} · {iceLabel(r.ice)}
             </div>
+            {r.toppings.length > 0 && <div className="tops">+ {r.toppings.join(', ')}</div>}
           </li>
         ))}
       </ol>

@@ -1,0 +1,98 @@
+import type { MenuItem, OrderLine, SizeCode, StoreMenu } from './types'
+
+export const MAX_TOPPINGS = 3
+
+export function findItem(menu: StoreMenu, category: string, drink: string): MenuItem | undefined {
+  return menu.categories.find((c) => c.name === category)?.items.find((i) => i.name === drink)
+}
+
+export function availableSizes(item: MenuItem): SizeCode[] {
+  return (['REG', 'LRG'] as const).filter((s) => item[s] !== null)
+}
+
+export function allowedIce(menu: StoreMenu, category: string): string[] {
+  const blocked = new Set(
+    menu.rules.filter((r) => r.category === category).flatMap((r) => r.disallowIce ?? []),
+  )
+  return menu.ice_levels.filter((i) => !blocked.has(i))
+}
+
+export function linePrice(menu: StoreMenu, line: OrderLine): number {
+  const base = findItem(menu, line.category, line.drink)?.[line.size] ?? 0
+  const extras = line.toppings.reduce(
+    (sum, t) => sum + (menu.toppings.find((x) => x.name === t)?.price ?? 0),
+    0,
+  )
+  return base + extras
+}
+
+/** Text the cashier reads. Always explicit, never blank. */
+export function sugarLabel(percent: number): string {
+  return `${percent}% sugar`
+}
+
+export function iceLabel(ice: string): string {
+  if (ice === 'Warm' || ice === 'Hot') return ice
+  if (ice === 'Normal') return 'Normal ice'
+  return ice.charAt(0) + ice.slice(1).toLowerCase()
+}
+
+export interface CardRow {
+  key: string
+  qty: number
+  size: SizeCode
+  drink: string
+  sugar: number
+  ice: string
+  toppings: string[]
+}
+
+/** Merge identical drinks (same drink, size, sugar, ice, toppings) into one row with a quantity. */
+export function cashierRows(lines: OrderLine[]): CardRow[] {
+  const rows = new Map<string, CardRow>()
+  for (const l of lines) {
+    const toppings = [...l.toppings].sort()
+    const key = [l.drink, l.size, l.sugar, l.ice, toppings.join('+')].join('|')
+    const existing = rows.get(key)
+    if (existing) existing.qty += 1
+    else rows.set(key, { key, qty: 1, size: l.size, drink: l.drink, sugar: l.sugar, ice: l.ice, toppings })
+  }
+  return [...rows.values()]
+}
+
+export interface PersonBill {
+  person: string
+  total: number
+  lines: OrderLine[]
+}
+
+export function splitBill(menu: StoreMenu, lines: OrderLine[]): PersonBill[] {
+  const bills = new Map<string, PersonBill>()
+  for (const l of lines) {
+    const key = l.person.trim().toLowerCase()
+    const bill = bills.get(key) ?? { person: l.person.trim(), total: 0, lines: [] }
+    bill.total += linePrice(menu, l)
+    bill.lines.push(l)
+    bills.set(key, bill)
+  }
+  return [...bills.values()]
+}
+
+export function peso(n: number): string {
+  return `₱${n.toLocaleString('en-PH')}`
+}
+
+export function splitBillText(menu: StoreMenu, lines: OrderLine[]): string {
+  const bills = splitBill(menu, lines)
+  const grand = bills.reduce((s, b) => s + b.total, 0)
+  const body = bills.map((b) => {
+    const drinks = b.lines.map((l) => `${l.drink} (${l.size === 'LRG' ? 'L' : 'R'})`).join(', ')
+    return `${b.person}: ${peso(b.total)} — ${drinks}`
+  })
+  return [
+    `${menu.name} order · ${lines.length} drink${lines.length === 1 ? '' : 's'}`,
+    ...body,
+    `Total: ${peso(grand)}`,
+    'Prices may vary by branch.',
+  ].join('\n')
+}

@@ -1,0 +1,112 @@
+{
+  "id": "coco-ph",
+  "name": "CoCo",
+  "country": "PH",
+  "currency": "PHP",
+  "sizes": {
+    "REG": "Regular",
+    "LRG": "Large"
+  },
+  "notes": [
+    "Prices are per drink, by size. null means that size is not offered.",
+    "Toppings are add-ons priced per topping, the same for either size.",
+    "Every drink can be customized with a sugar level and an ice level.",
+    "rules: per-category restrictions. Add more here when a cashier says 'can't do that'."
+  ],
+  "rules": [
+    { "category": "Slush", "disallowIce": ["Warm", "Hot"] }
+  ],
+  "categories": [
+    {
+      "name": "Milk Tea",
+      "items": [
+        { "name": "CoCo Milk Tea", "REG": 95, "LRG": 105 },
+        { "name": "Pearl Milk Tea", "REG": 100, "LRG": 110 },
+        { "name": "Taro Milk Tea", "REG": 110, "LRG": 120 },
+        { "name": "Panda Milk Tea", "REG": 100, "LRG": 110 },
+        { "name": "Jasmine Milk Tea", "REG": 95, "LRG": 105 },
+        { "name": "Grass Jelly Milk Tea", "REG": 100, "LRG": 110 },
+        { "name": "White Pearl Milk Tea", "REG": 100, "LRG": 110 },
+        { "name": "2 Ladies", "REG": 110, "LRG": 120 },
+        { "name": "3 Buddies", "REG": 120, "LRG": 130 }
+      ]
+    },
+    {
+      "name": "Cream & Latte",
+      "items": [
+        { "name": "Salty Cream Milk Tea", "REG": 110, "LRG": 120 },
+        { "name": "Salty Cream Black Tea", "REG": 90, "LRG": 100 },
+        { "name": "Salty Cream Chocolate", "REG": 120, "LRG": 130 },
+        { "name": "Salty Cream Mountain Tea", "REG": 95, "LRG": 105 },
+        { "name": "Salty Cream Winter Melon Tea", "REG": 100, "LRG": 110 },
+        { "name": "Black Tea Latte", "REG": 95, "LRG": 105 },
+        { "name": "Winter Melon Latte", "REG": 95, "LRG": 105 },
+        { "name": "Matcha Tea Latte", "REG": 100, "LRG": 110 },
+        { "name": "Taro Latte", "REG": 110, "LRG": 120 }
+      ]
+    },
+    {
+      "name": "Fruit Tea",
+      "items": [
+        { "name": "Passion Fruit Tea Burst", "REG": 110, "LRG": 120 },
+        { "name": "Passion Fruit Green Tea", "REG": 100, "LRG": 110 },
+        { "name": "Passion Fruit Mountain Tea", "REG": 100, "LRG": 110 },
+        { "name": "Lemon Black Tea", "REG": 90, "LRG": 100 },
+        { "name": "Lemon Dunk", "REG": null, "LRG": 110 }
+      ]
+    },
+    {
+      "name": "Juice",
+      "items": [
+        { "name": "Winter Melon Juice", "REG": 85, "LRG": 95 },
+        { "name": "Winter Melon w/ Grass Jelly", "REG": 95, "LRG": 105 },
+        { "name": "Lemon Winter Melon", "REG": 95, "LRG": 105 },
+        { "name": "Green Tea w/ Yakult", "REG": 90, "LRG": 100 },
+        { "name": "Lemon w/ Yakult", "REG": 100, "LRG": null }
+      ]
+    },
+    {
+      "name": "Fresh Tea",
+      "items": [
+        { "name": "Ceylon Black Tea", "REG": 60, "LRG": 70 },
+        { "name": "Jasmine Green Tea", "REG": 60, "LRG": 70 },
+        { "name": "Mountain Tea", "REG": 65, "LRG": 75 },
+        { "name": "Winter Melon Mountain Tea", "REG": 85, "LRG": 95 }
+      ]
+    },
+    {
+      "name": "Slush",
+      "items": [
+        { "name": "Passion Fruit Slush", "REG": 110, "LRG": 125 },
+        { "name": "Lemon w/ Yakult Slush", "REG": 105, "LRG": 120 },
+        { "name": "Matcha Slush w/ Salty Cream", "REG": 120, "LRG": 130 },
+        { "name": "Taro Slush", "REG": 120, "LRG": 130 }
+      ]
+    },
+    {
+      "name": "Chocolate",
+      "items": [
+        { "name": "CoCo Chocolate", "REG": 110, "LRG": 120 },
+        { "name": "Chocolate w/ Pearl", "REG": 115, "LRG": 125 },
+        { "name": "Chocolate w/ Pudding & Pearl", "REG": 120, "LRG": 130 }
+      ]
+    }
+  ],
+  "toppings": [
+    { "name": "Coconut Jelly", "price": 20 },
+    { "name": "Pearl", "price": 25 },
+    { "name": "White Pearl", "price": 25 },
+    { "name": "Grass Jelly", "price": 25 },
+    { "name": "Pudding", "price": 25 },
+    { "name": "Salty Cream", "price": 30 }
+  ],
+  "sugar_levels": [
+    { "name": "Extra Sugar", "percent": 120 },
+    { "name": "Normal", "percent": 100 },
+    { "name": "Less Sugar", "percent": 70 },
+    { "name": "Half Sugar", "percent": 50 },
+    { "name": "Slight Sugar", "percent": 30 },
+    { "name": "No Sugar", "percent": 0 }
+  ],
+  "ice_levels": ["More Ice", "Normal", "Less Ice", "No Ice", "Warm", "Hot"]
+}

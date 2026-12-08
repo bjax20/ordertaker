@@ -1,0 +1,50 @@
+# OrderNamin
+
+**Order milk tea for the barkada without saying a word.**
+
+Pass your phone around, everyone taps in their own drink, then lock it and show the screen to the cashier. Works offline.
+
+## The problem
+
+Milk tea shops like CoCo have a lot of options per drink: size, sugar level, ice level, toppings. When one person orders for a group, they have to memorize and recite every drink to the cashier, and something always gets missed ("ano ulit yung sugar mo?").
+
+## How it works
+
+1. **Pass the phone.** Each person enters their name and picks their drink. Size, sugar and ice are required, so nothing gets forgotten. Sizes a drink doesn't come in are greyed out, and combinations the shop can't make (like a hot slush) are blocked.
+2. **Lock & show to cashier.** A high-contrast card in the order the cashier keys it into the till: size, drink, sugar, ice, toppings. Identical drinks are merged (`LARGE ×2`). There are no names or prices on it, and the screen stays awake.
+3. **Split bill.** See who owes what, then copy it into the group chat.
+
+## Design decisions
+
+| Decision | Why |
+|---|---|
+| Pass-the-phone, no accounts | The group is standing next to you. Handing over a phone beats sending a link, and it works without signal in a mall basement. |
+| Offline PWA, no backend | It costs nothing to run, can be installed from a link, and the order survives the app closing (`localStorage`, expires after 24h). |
+| Sugar/ice must be chosen explicitly | Those are what people forget to say. Defaulting them to "Normal" would hide mistakes. |
+| Cashier card shows no names or prices | The cashier only needs what to make. Prices vary by branch, and the till is the source of truth. |
+| Menus are data files | Adding a shop means adding a JSON file under `src/stores/`, with no code changes. |
+
+## Adding a shop or a rule
+
+Menus live in [`src/stores/`](src/stores). Copy `coco-ph.json`, edit it, and register it in `src/stores/index.ts`.
+
+When a cashier says "can't do that," add a rule:
+
+```json
+"rules": [{ "category": "Slush", "disallowIce": ["Warm", "Hot"] }]
+```
+
+## Development
+
+```bash
+npm install
+npm run dev      # local dev server
+npm test         # unit tests (order merging, pricing, menu rules)
+npm run build    # production build + service worker
+```
+
+Built with Vite, React, TypeScript and `vite-plugin-pwa`.
+
+---
+
+Fan-made and not affiliated with any shop. Menu and prices may vary by branch.

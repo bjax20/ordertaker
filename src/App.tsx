@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { Toast } from './components/Toast'
 import { loadOrder, newOrder, saveOrder } from './lib/storage'
 import type { Order, OrderLine } from './lib/types'
 import { getStore, STORES } from './stores'
@@ -9,13 +10,25 @@ import { SplitBill } from './screens/SplitBill'
 
 type Screen = { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' } | { name: 'split' }
 
+interface Removed {
+  line: OrderLine
+  index: number
+}
+
 export default function App() {
   const [order, setOrder] = useState<Order | null>(() => loadOrder())
   const [screen, setScreen] = useState<Screen>(() =>
     loadOrder()?.locked ? { name: 'card' } : { name: 'list' },
   )
+  const [removed, setRemoved] = useState<Removed | null>(null)
+  const dismissToast = useCallback(() => setRemoved(null), [])
 
-  useEffect(() => saveOrder(order), [order])
+  useEffect(() => {
+    saveOrder(order)
+  }, [order])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [screen.name])
 
   if (!order) {
     return (
@@ -48,12 +61,35 @@ export default function App() {
     setScreen({ name: 'list' })
   }
 
-  const finish = () => {
-    if (confirm('Finish and clear this order?')) {
-      setOrder(null)
-      setScreen({ name: 'list' })
-    }
+  const removeLine = (id: string) => {
+    const index = order.lines.findIndex((l) => l.id === id)
+    if (index < 0) return
+    setRemoved({ line: order.lines[index], index })
+    update({ lines: order.lines.filter((l) => l.id !== id) })
   }
+
+  const undoRemove = () => {
+    if (!removed) return
+    const lines = [...order.lines]
+    lines.splice(removed.index, 0, removed.line)
+    update({ lines })
+    setRemoved(null)
+  }
+
+  const clearOrder = () => {
+    setOrder(null)
+    setRemoved(null)
+    setScreen({ name: 'list' })
+  }
+
+  const toast = removed && (
+    <Toast
+      message={`Removed ${removed.line.person}'s ${removed.line.drink}`}
+      actionLabel="Undo"
+      onAction={undoRemove}
+      onDismiss={dismissToast}
+    />
+  )
 
   switch (screen.name) {
     case 'pick':
@@ -75,7 +111,7 @@ export default function App() {
             setScreen({ name: 'list' })
           }}
           onSplit={() => setScreen({ name: 'split' })}
-          onFinish={finish}
+          onFinish={clearOrder}
         />
       )
     case 'split':
@@ -88,21 +124,23 @@ export default function App() {
       )
     default:
       return (
-        <OrderList
-          menu={menu}
-          lines={order.lines}
-          onAdd={() => setScreen({ name: 'pick' })}
-          onEdit={(line) => setScreen({ name: 'pick', editing: line })}
-          onDelete={(id) => update({ lines: order.lines.filter((l) => l.id !== id) })}
-          onLock={() => {
-            update({ locked: true })
-            setScreen({ name: 'card' })
-          }}
-          onSplit={() => setScreen({ name: 'split' })}
-          onCancel={() => {
-            if (confirm('Cancel this order? All drinks will be removed.')) setOrder(null)
-          }}
-        />
+        <>
+          <OrderList
+            menu={menu}
+            lines={order.lines}
+            onAdd={() => setScreen({ name: 'pick' })}
+            onEdit={(line) => setScreen({ name: 'pick', editing: line })}
+            onDelete={removeLine}
+            onLock={() => {
+              setRemoved(null)
+              update({ locked: true })
+              setScreen({ name: 'card' })
+            }}
+            onSplit={() => setScreen({ name: 'split' })}
+            onCancel={clearOrder}
+          />
+          {toast}
+        </>
       )
   }
 }

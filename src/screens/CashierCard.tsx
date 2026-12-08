@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ConfirmButton } from '../components/ConfirmButton'
 import { cashierRows, iceLabel, sugarLabel } from '../lib/order'
 import type { OrderLine } from '../lib/types'
 
@@ -10,6 +11,13 @@ interface Props {
 }
 
 type OrientationLock = ScreenOrientation & { lock?: (o: string) => Promise<void> }
+
+/** Rotation lock only exists on touch browsers that allow it (mainly Android Chrome). */
+const canRotate =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(pointer: coarse)').matches &&
+  typeof (screen.orientation as OrientationLock | undefined)?.lock === 'function' &&
+  typeof document.documentElement.requestFullscreen === 'function'
 
 /** Keep the screen awake while the cashier is reading. */
 function useWakeLock() {
@@ -34,10 +42,10 @@ function useWakeLock() {
 
 async function goLandscape() {
   try {
-    await document.documentElement.requestFullscreen?.()
+    await document.documentElement.requestFullscreen()
     await (screen.orientation as OrientationLock).lock?.('landscape')
   } catch {
-    /* iOS and desktop refuse: the layout still reads in portrait */
+    /* refused: the layout still reads in portrait */
   }
 }
 
@@ -52,27 +60,32 @@ export function CashierCard({ lines, onEdit, onSplit, onFinish }: Props) {
 
   return (
     <main className="card">
-      <div className="count">
-        {lines.length} DRINK{lines.length === 1 ? '' : 'S'}
+      <div className="card-inner">
+        <div className="count">
+          {lines.length} DRINK{lines.length === 1 ? '' : 'S'}
+        </div>
+        <ol className="rows">
+          {rows.map((r) => (
+            <li key={r.key}>
+              <div className="name">
+                <span className="qty">{r.qty} ×</span>
+                {r.size === 'LRG' ? 'LARGE' : 'REGULAR'} {r.drink}
+              </div>
+              <div className="opts">
+                {sugarLabel(r.sugar)} · {iceLabel(r.ice)}
+              </div>
+              {r.toppings.length > 0 && <div className="tops">+ {r.toppings.join(', ')}</div>}
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className="rows">
-        {rows.map((r) => (
-          <li key={r.key}>
-            <div className="name">
-              <span className="qty">{r.qty} ×</span> {r.size === 'LRG' ? 'LARGE' : 'REGULAR'} {r.drink}
-            </div>
-            <div className="opts">
-              {sugarLabel(r.sugar)} · {iceLabel(r.ice)}
-            </div>
-            {r.toppings.length > 0 && <div className="tops">+ {r.toppings.join(', ')}</div>}
-          </li>
-        ))}
-      </ol>
-      <nav className="card-actions">
-        <button onClick={goLandscape}>Rotate</button>
-        <button onClick={leave(onEdit)}>Unlock &amp; edit</button>
+      <nav className="card-actions" aria-label="Order actions">
+        {canRotate && <button onClick={goLandscape}>Rotate</button>}
+        <button onClick={leave(onEdit)}>Edit</button>
         <button onClick={leave(onSplit)}>Split bill</button>
-        <button onClick={leave(onFinish)}>Finish</button>
+        <ConfirmButton confirmLabel="Tap again to clear" onConfirm={leave(onFinish)}>
+          Finish
+        </ConfirmButton>
       </nav>
     </main>
   )

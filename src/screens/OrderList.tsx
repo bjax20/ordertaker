@@ -61,9 +61,12 @@ export function OrderList({ menu, lines, onAdd, onEdit, onDelete, onLock, onSpli
         {lines.length > 0 && (
           <>
             <p className="total">
-              {lines.length} drink{lines.length === 1 ? '' : 's'} · {peso(total)}
-              <span className="fine"> Prices may vary by branch.</span>
+              <span>
+                {lines.length} drink{lines.length === 1 ? '' : 's'}
+              </span>
+              <span>{peso(total)}</span>
             </p>
+            <p className="fine" style={{ margin: '-0.5rem 0 0.25rem' }}>Prices may vary by branch.</p>
             <button className="primary big" onClick={onLock}>Lock &amp; show to cashier</button>
             <button className="link" onClick={onSplit}>Split bill</button>
           </>

@@ -13,8 +13,8 @@ export default defineConfig({
         name: 'OrderNamin',
         short_name: 'OrderNamin',
         description: 'Order for the barkada without saying a word. Works offline.',
-        theme_color: '#3f6212',
-        background_color: '#fafaf9',
+        theme_color: '#f6f3ec',
+        background_color: '#f6f3ec',
         display: 'standalone',
         start_url: '/',
         icons: [

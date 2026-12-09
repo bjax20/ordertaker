@@ -87,8 +87,8 @@ export default function App() {
       message: exists
         ? `Saved ${line.person}'s drink.`
         : saved.length > 1
-          ? `Added ${saved.length} drinks for ${line.person}. Pass the phone!`
-          : `Added ${line.person}'s drink. Pass the phone!`,
+          ? `Added ${saved.length} drinks for ${line.person}.`
+          : `Added ${line.person}'s drink.`,
     })
     if (!exists) playAdded(saved.length)
     setPrintedIds(saved.map((l) => l.id))

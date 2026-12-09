@@ -11,7 +11,10 @@ interface Props {
   onDismiss: () => void
 }
 
-/** Message at the top (green, or red for removals), optionally with one action such as Undo. Auto-dismisses after 4s. */
+/**
+ * A small dark pill just above the bottom dock: a tea-colored check for confirmations, a quiet
+ * trash icon for removals (with Undo). Auto-dismisses after 4s.
+ */
 export function Toast({ message, actionLabel, tone = 'success', onAction, onDismiss }: Props) {
   useEffect(() => {
     const t = setTimeout(onDismiss, 4000)
@@ -20,8 +23,10 @@ export function Toast({ message, actionLabel, tone = 'success', onAction, onDism
 
   return (
     <div className={`toast ${tone} ${actionLabel ? '' : 'plain'}`} role="status">
-      {!actionLabel && <Icon name="check" size={18} />}
-      <span>{message}</span>
+      <span className="toast-icon" aria-hidden="true">
+        <Icon name={tone === 'danger' ? 'trash' : 'check'} size={tone === 'danger' ? 15 : 13} />
+      </span>
+      <span className="toast-text">{message}</span>
       {actionLabel && <button onClick={onAction}>{actionLabel}</button>}
     </div>
   )

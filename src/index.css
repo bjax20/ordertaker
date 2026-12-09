@@ -24,8 +24,6 @@
   /* The one product accent: milk tea. Only used for the tea inside the cup. */
   --accent: #c8894a;
   --destructive: #e40014;
-  /* Success green: used only by the toast messages. White text on it passes WCAG AA (5:1). */
-  --success: #15803d;
 
   /* Shape */
   --radius: 0.625rem;
@@ -126,7 +124,10 @@ h1, h2, p, figure { margin: 0; }
 /* ---------- Home ---------- */
 /* The top bar spans the whole window (logo at the left edge on desktop);
    the content below stays in a narrow centered column. */
-.home { padding: 0 clamp(1.25rem, 4vw, 3rem); }
+/* Fills the screen so the footer sits at the very bottom, even in the installed app (no browser bars, taller screen). */
+.home { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+.home > main { flex: 1; width: 100%; }
+.home > .foot { width: 100%; }
 .home > main, .home > .foot { max-width: 40rem; margin: 0 auto; }
 .nav {
   display: flex; align-items: center; justify-content: space-between;
@@ -212,7 +213,7 @@ h1, h2, p, figure { margin: 0; }
 
 .foot {
   display: flex; flex-direction: column; align-items: center; gap: 0.625rem; text-align: center;
-  padding: 5rem 0 calc(2.5rem + env(safe-area-inset-bottom)); color: var(--faint); font-size: 12px; letter-spacing: -0.01em;
+  padding: 3rem 0 calc(1.5rem + env(safe-area-inset-bottom)); color: var(--faint); font-size: 12px; letter-spacing: -0.01em;
 }
 .foot .wordmark { color: var(--muted); font-size: 15px; }
 .foot .wordmark svg { height: 20px; width: auto; }
@@ -653,25 +654,30 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* Toast: every message drops in at the top, flat color, no shadow. Green = done, red = removed. */
 .toast {
-  /* Sits just under the top bar so Back and Discard stay tappable; taps pass through except on Undo. */
-  position: fixed; left: 50%; top: calc(4.25rem + env(safe-area-inset-top)); z-index: 5; pointer-events: none;
-  transform: translateX(-50%); width: min(30rem, calc(100% - 2.5rem));
-  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  padding: 0.25rem 0.25rem 0.25rem 1.25rem; border-radius: var(--radius-btn);
-  background: var(--success); color: #fff;
-  animation: toast-down 300ms var(--ease-drawer);
+  /* A small dark pill just above the bottom dock, so it never covers the receipt; taps pass through except on Undo. */
+  position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 5; pointer-events: none;
+  transform: translateX(-50%); width: max-content; max-width: calc(100% - 2.5rem);
+  display: flex; align-items: center; gap: 0.625rem;
+  padding: 0.5rem 1.125rem 0.5rem 0.5rem; border-radius: var(--radius-btn);
+  background: var(--ink); color: #fff;
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.08);
+  animation: toast-up 420ms var(--ease-out);
 }
-.toast span { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toast svg { flex: none; }
+.toast-icon {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+}
+.toast.danger .toast-icon { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.75); }
+.toast-text { min-width: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast button {
-  pointer-events: auto; flex: none; min-height: 40px; padding: 0 1rem; border: 0; border-radius: var(--radius-btn);
-  background: #fff; color: var(--success); font-weight: 650; font-size: 14px;
+  pointer-events: auto; flex: none; margin: -0.5rem -0.75rem -0.5rem 0.125rem; min-height: var(--tap); padding: 0 0.75rem;
+  border: 0; background: none; color: var(--accent); font-weight: 650; font-size: 14px;
 }
-.toast.danger { background: var(--destructive); }
-.toast.danger button { color: var(--destructive); }
-.toast.plain { justify-content: center; gap: 0.5rem; padding: 0.75rem 1.25rem; text-align: center; }
-.toast.plain span { flex: 0 1 auto; }
-@keyframes toast-down { from { opacity: 0; transform: translate(-50%, -1rem); } }
+@keyframes toast-up {
+  from { opacity: 0; transform: translate(-50%, 0.75rem) scale(0.96); }
+  60% { opacity: 1; transform: translate(-50%, -2px) scale(1.01); }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
 /* Cashier card: read from across a counter, so type scales with the screen's short side. */
 .card {

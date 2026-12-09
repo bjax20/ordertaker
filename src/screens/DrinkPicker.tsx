@@ -26,6 +26,14 @@ interface Props {
 
 type Field = 'name' | 'drink' | 'size' | 'sugar' | 'ice'
 const FIELDS: Field[] = ['name', 'drink', 'size', 'sugar', 'ice']
+/** What to tell someone who taps the gray button with this field still empty. */
+const NEEDS: Record<Field, string> = {
+  name: 'Type your name',
+  drink: 'Pick a drink',
+  size: 'Pick a size',
+  sugar: 'Pick a sugar level',
+  ice: 'Pick an ice level',
+}
 
 export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
   const [person, setPerson] = useState(editing?.person ?? '')
@@ -38,6 +46,8 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
   const [toppings, setToppings] = useState<string[]>(editing?.toppings ?? [])
   const [whitePearl, setWhitePearl] = useState(editing?.whitePearl ?? false)
   const nameRef = useRef<HTMLInputElement>(null)
+  // Bumped each time the gray button is tapped; non-zero means show what's missing.
+  const [nudges, setNudges] = useState(0)
   const tabsRef = useRef<HTMLDivElement>(null)
 
   // Keep the active category tab visible inside the horizontal strip (without moving the page).
@@ -111,11 +121,27 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
     ice: !!ice,
   }
   const missing = FIELDS.filter((f) => !filled[f])
-  // Every required choice must be made before the button works; the step checks show what's left.
+  // Every required choice must be made before saving; tapping early points at what's left.
   const ready = missing.length === 0
 
+  /** Gray button tapped: flag every empty field and take them to the first one. */
+  const showMissing = () => {
+    setNudges((n) => n + 1)
+    const first = missing[0]
+    if (first === 'name') {
+      nameRef.current?.focus({ preventScroll: true })
+    }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document
+      .getElementById(`h-${first}`)
+      ?.closest('section')
+      ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+  }
+
+  const flagged = (field: Field) => nudges > 0 && missing.includes(field)
+
   const submit = () => {
-    if (!ready) return
+    if (!ready) return showMissing()
     onSave({
       id: editing?.id ?? newId(),
       person: person.trim(),
@@ -136,18 +162,29 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
   const step = (field: Field) => {
     const done = !missing.includes(field)
     return (
-      <span className={`step-dot ${done ? 'done' : ''}`} aria-hidden="true">
+      <span className={`step-dot ${done ? 'done' : flagged(field) ? 'needed' : ''}`} aria-hidden="true">
         {done ? <Icon name="check" size={14} /> : FIELDS.indexOf(field) + 1}
       </span>
     )
   }
 
+  /** Red hint under a heading; re-mounted on every tap so the shake replays. */
+  const hint = (field: Field) =>
+    flagged(field) && (
+      <p key={nudges} className="needs" role="alert">
+        {NEEDS[field]}
+      </p>
+    )
+
   const label = (field: Field, children: string, chosen?: string) => (
-    <h2 id={`h-${field}`}>
-      {step(field)}
-      {children}
-      {chosen && <span className="muted">{chosen}</span>}
-    </h2>
+    <>
+      <h2 id={`h-${field}`}>
+        {step(field)}
+        {children}
+        {chosen && <span className="muted">{chosen}</span>}
+      </h2>
+      {hint(field)}
+    </>
   )
 
   /** Short names under the ice cups; the full name shows in the heading once chosen. */
@@ -209,12 +246,14 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
           {step('name')}
           <label htmlFor="person">Your name</label>
         </h2>
+        {hint('name')}
         <input
           ref={nameRef}
           id="person"
           value={person}
           onChange={(e) => setPerson(e.target.value)}
           placeholder="e.g. Ana"
+          aria-invalid={flagged('name') || undefined}
           autoComplete="off"
           autoCapitalize="words"
           enterKeyHint="done"
@@ -353,7 +392,8 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
 
       <footer className="dock">
         <div className="dock-inner">
-          <button className="pill primary grow" onClick={submit} disabled={!ready}>
+          {/* Looks gray until ready but stays tappable, so a tap can point at what's missing. */}
+          <button className={`pill primary grow ${ready ? '' : 'waiting'}`} onClick={submit} aria-disabled={!ready}>
             {editing ? 'Save drink' : 'Add to order'}
             {price !== null && <span className="price-tag num">{peso(price)}</span>}
           </button>

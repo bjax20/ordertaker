@@ -99,8 +99,8 @@ export function Home({ order, onStart, onResume }: Props) {
                 <Icon name="plus" size={18} />
               </span>
               <span className="shop-text">
-                <strong>More shops soon.</strong>
-                <span>Your favorite tea place is next.</span>
+                <strong>More shops brewing.</strong>
+                <span>Just CoCo milk tea for now. Built for group orders that get messy.</span>
               </span>
             </li>
           </ul>

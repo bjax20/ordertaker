@@ -1,10 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="120" fill="#111111"/>
-  <path d="M168 150h176l-22 262a26 26 0 0 1-26 24h-80a26 26 0 0 1-26-24z" fill="#ffffff"/>
-  <path d="M176 238h160l-14 174a26 26 0 0 1-26 24h-80a26 26 0 0 1-26-24z" fill="#c8894a"/>
-  <rect x="148" y="122" width="216" height="40" rx="14" fill="#ffffff"/>
-  <path d="M282 122l40-64" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
-  <circle cx="222" cy="390" r="17" fill="#111111"/>
-  <circle cx="262" cy="404" r="17" fill="#111111"/>
-  <circle cx="298" cy="384" r="17" fill="#111111"/>
+  <!-- ordertaker app icon: the in-app cup on the app's light gray canvas. One accent: the tea. -->
+  <defs>
+    <clipPath id="cup">
+      <path d="M140 186h232l-22.6 226.2a30 30 0 0 1-29.9 27H192.5a30 30 0 0 1-29.9-27z"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="#f5f5f5"/>
+  <!-- straw -->
+  <path d="M286 160 L328 78" stroke="#111" stroke-width="26" stroke-linecap="round"/>
+  <!-- cup -->
+  <path d="M140 186h232l-22.6 226.2a30 30 0 0 1-29.9 27H192.5a30 30 0 0 1-29.9-27z" fill="#fff"/>
+  <g clip-path="url(#cup)">
+    <rect x="100" y="268" width="312" height="200" fill="#c8894a"/>
+    <g fill="#111">
+      <circle cx="220" cy="404" r="19"/>
+      <circle cx="258" cy="414" r="19"/>
+      <circle cx="294" cy="400" r="19"/>
+      <circle cx="238" cy="368" r="19"/>
+      <circle cx="276" cy="366" r="19"/>
+    </g>
+  </g>
+  <path d="M140 186h232l-22.6 226.2a30 30 0 0 1-29.9 27H192.5a30 30 0 0 1-29.9-27z" fill="none" stroke="#111" stroke-width="22" stroke-linejoin="round"/>
+  <!-- lid -->
+  <rect x="116" y="150" width="280" height="46" rx="16" fill="#111"/>
 </svg>

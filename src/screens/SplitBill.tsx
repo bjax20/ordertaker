@@ -25,41 +25,59 @@ export function SplitBill({ menu, lines, onBack }: Props) {
   }
 
   return (
-    <main className="split">
+    <main className="screen split">
       <header className="bar">
-        <h1>Who owes what</h1>
-        <button className="link" onClick={onBack}>
-          Back
+        <button className="round" onClick={onBack} aria-label="Back">
+          <Icon name="back" size={20} />
         </button>
+        <span className="bar-title">{menu.name}</span>
+        <span className="round-spacer" />
       </header>
-      <ul className="bills">
+
+      <div className="title-block">
+        <h1 className="display-3">
+          Who owes
+          <br />
+          what.
+        </h1>
+      </div>
+
+      <ul className="card-box bills">
         {bills.map((b) => (
           <li key={b.person}>
             <span>{b.person}</span>
-            <strong>{peso(b.total)}</strong>
+            <strong className="num">{peso(b.total)}</strong>
           </li>
         ))}
         <li className="grand">
           <span>Total</span>
-          <strong>{peso(total)}</strong>
+          <strong className="num">{peso(total)}</strong>
         </li>
       </ul>
-      <p className="fine">Prices may vary by branch.</p>
-      <button className="primary big with-icon" onClick={copy}>
-        {status === 'copied' ? (
-          <>
-            <Icon name="check" size={18} /> Copied. Paste it in the group chat
-          </>
-        ) : (
-          'Copy for group chat'
-        )}
-      </button>
+      <p className="fine center">Prices may vary by branch.</p>
+
       {status === 'failed' && (
         <>
           <p className="hint">Your browser blocked copying. Press and hold the text below to copy it.</p>
           <pre className="copy-text">{text}</pre>
         </>
       )}
+
+      <footer className="dock">
+        <div className="dock-inner">
+          <button className="pill primary grow" onClick={copy}>
+            {status === 'copied' ? (
+              <>
+                Copied. Paste it in the chat <Icon name="check" size={18} />
+              </>
+            ) : (
+              <>
+                Copy for group chat <Icon name="copy" size={18} />
+              </>
+            )}
+          </button>
+        </div>
+      </footer>
     </main>
   )
 }

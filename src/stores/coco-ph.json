@@ -1,6 +1,8 @@
 {
   "id": "coco-ph",
   "name": "CoCo",
+  "description": "Fresh milk tea, chewy pearls.",
+  "icon": "milk-tea",
   "country": "PH",
   "currency": "PHP",
   "sizes": {
@@ -11,7 +13,9 @@
     "Prices are per drink, by size. null means that size is not offered.",
     "Toppings are add-ons priced per topping, the same for either size.",
     "Every drink can be customized with a sugar level and an ice level.",
-    "rules: per-category restrictions. Add more here when a cashier says 'can't do that'."
+    "rules: per-category restrictions. Add more here when a cashier says 'can't do that'.",
+    "pearl: true means the drink comes with black pearls, which can be swapped for white pearls at no charge.",
+    "trending: every order recommended in TikTok posts (23 posts reviewed, Dec 2026), most recommended first. videos = how many posts recommended it. Each preset uses the most common choices across those posts; ties go to the post with known engagement; sugar/ice a post didn't mention default to Normal."
   ],
   "rules": [
     { "category": "Slush", "disallowIce": ["Warm", "Hot"] }
@@ -27,8 +31,8 @@
         { "name": "Jasmine Milk Tea", "REG": 95, "LRG": 105 },
         { "name": "Grass Jelly Milk Tea", "REG": 100, "LRG": 110 },
         { "name": "White Pearl Milk Tea", "REG": 100, "LRG": 110 },
-        { "name": "2 Ladies", "REG": 110, "LRG": 120 },
-        { "name": "3 Buddies", "REG": 120, "LRG": 130 }
+        { "name": "2 Ladies", "REG": 110, "LRG": 120, "pearl": true },
+        { "name": "3 Buddies", "REG": 120, "LRG": 130, "pearl": true }
       ]
     },
     {
@@ -87,8 +91,8 @@
       "name": "Chocolate",
       "items": [
         { "name": "CoCo Chocolate", "REG": 110, "LRG": 120 },
-        { "name": "Chocolate w/ Pearl", "REG": 115, "LRG": 125 },
-        { "name": "Chocolate w/ Pudding & Pearl", "REG": 120, "LRG": 130 }
+        { "name": "Chocolate w/ Pearl", "REG": 115, "LRG": 125, "pearl": true },
+        { "name": "Chocolate w/ Pudding & Pearl", "REG": 120, "LRG": 130, "pearl": true }
       ]
     }
   ],
@@ -100,6 +104,18 @@
     { "name": "Pudding", "price": 25 },
     { "name": "Salty Cream", "price": 30 }
   ],
+  "trending": {
+    "source": "TikTok",
+    "posts": 23,
+    "orders": [
+      { "category": "Milk Tea", "drink": "2 Ladies", "size": "LRG", "sugar": 50, "ice": "Less Ice", "toppings": ["Salty Cream"], "whitePearl": true, "videos": 14 },
+      { "category": "Cream & Latte", "drink": "Matcha Tea Latte", "size": "LRG", "sugar": 50, "ice": "Normal", "toppings": ["Salty Cream"], "videos": 4 },
+      { "category": "Cream & Latte", "drink": "Salty Cream Chocolate", "size": "LRG", "sugar": 70, "ice": "Less Ice", "toppings": ["Pudding", "Coconut Jelly", "White Pearl"], "videos": 3 },
+      { "category": "Milk Tea", "drink": "3 Buddies", "size": "LRG", "sugar": 120, "ice": "No Ice", "toppings": [], "whitePearl": true, "videos": 2 },
+      { "category": "Milk Tea", "drink": "Panda Milk Tea", "size": "LRG", "sugar": 50, "ice": "Less Ice", "toppings": ["Salty Cream"], "videos": 1 },
+      { "category": "Chocolate", "drink": "Chocolate w/ Pudding & Pearl", "size": "LRG", "sugar": 100, "ice": "Normal", "toppings": ["Salty Cream"], "whitePearl": true, "videos": 1 }
+    ]
+  },
   "sugar_levels": [
     { "name": "Extra Sugar", "percent": 120 },
     { "name": "Normal", "percent": 100 },

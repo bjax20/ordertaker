@@ -2,26 +2,29 @@ import { useCallback, useEffect, useState } from 'react'
 import { Toast } from './components/Toast'
 import { loadOrder, newOrder, saveOrder } from './lib/storage'
 import type { Order, OrderLine } from './lib/types'
-import { getStore, STORES } from './stores'
+import { getStore } from './stores'
 import { CashierCard } from './screens/CashierCard'
 import { DrinkPicker } from './screens/DrinkPicker'
+import { Home } from './screens/Home'
 import { OrderList } from './screens/OrderList'
 import { SplitBill } from './screens/SplitBill'
 
-type Screen = { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' } | { name: 'split' }
+type Screen = { name: 'home' } | { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' } | { name: 'split' }
 
-interface Removed {
-  line: OrderLine
-  index: number
+/** A short confirmation at the bottom; carries the removed drink when it can be undone. */
+interface Notice {
+  message: string
+  removed?: { line: OrderLine; index: number }
 }
 
 export default function App() {
   const [order, setOrder] = useState<Order | null>(() => loadOrder())
-  const [screen, setScreen] = useState<Screen>(() =>
-    loadOrder()?.locked ? { name: 'card' } : { name: 'list' },
-  )
-  const [removed, setRemoved] = useState<Removed | null>(null)
-  const dismissToast = useCallback(() => setRemoved(null), [])
+  // Open on the home screen, except mid-checkout: a locked order goes straight back to the cashier card.
+  const [screen, setScreen] = useState<Screen>(() => (loadOrder()?.locked ? { name: 'card' } : { name: 'home' }))
+  const [notice, setNotice] = useState<Notice | null>(null)
+  // The line that should "print" onto the receipt next time the list shows.
+  const [printedId, setPrintedId] = useState<string | undefined>()
+  const dismissToast = useCallback(() => setNotice(null), [])
 
   useEffect(() => {
     saveOrder(order)
@@ -30,25 +33,17 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [screen.name])
 
-  if (!order) {
+  if (!order || screen.name === 'home') {
     return (
-      <main className="home">
-        <h1>OrderNamin</h1>
-        <p className="tagline">Order for the barkada without saying a word.</p>
-        <ol className="how">
-          <li>Pass your phone around. Everyone taps in their own drink.</li>
-          <li>Lock it and show the screen to the cashier.</li>
-          <li>Copy who owes what into the group chat.</li>
-        </ol>
-        {STORES.map((s) => (
-          <button key={s.id} className="primary big" onClick={() => setOrder(newOrder(s.id))}>
-            Start an order · {s.name} menu
-          </button>
-        ))}
-        <p className="fine">
-          Works offline. Fan-made, not affiliated with any shop. Menu and prices may vary by branch.
-        </p>
-      </main>
+      <Home
+        order={order}
+        onStart={(storeId) => {
+          setNotice(null)
+          setOrder(newOrder(storeId))
+          setScreen({ name: 'list' })
+        }}
+        onResume={() => setScreen(order?.locked ? { name: 'card' } : { name: 'list' })}
+      />
     )
   }
 
@@ -58,34 +53,41 @@ export default function App() {
   const saveLine = (line: OrderLine) => {
     const exists = order.lines.some((l) => l.id === line.id)
     update({ lines: exists ? order.lines.map((l) => (l.id === line.id ? line : l)) : [...order.lines, line] })
+    setNotice({
+      message: exists ? `Saved ${line.person}'s drink.` : `Added ${line.person}'s drink. Pass the phone!`,
+    })
+    setPrintedId(line.id)
     setScreen({ name: 'list' })
   }
 
   const removeLine = (id: string) => {
     const index = order.lines.findIndex((l) => l.id === id)
     if (index < 0) return
-    setRemoved({ line: order.lines[index], index })
+    const line = order.lines[index]
+    setNotice({ message: `Removed ${line.person}'s ${line.drink}`, removed: { line, index } })
     update({ lines: order.lines.filter((l) => l.id !== id) })
   }
 
   const undoRemove = () => {
+    const removed = notice?.removed
     if (!removed) return
     const lines = [...order.lines]
     lines.splice(removed.index, 0, removed.line)
     update({ lines })
-    setRemoved(null)
+    setNotice(null)
   }
 
   const clearOrder = () => {
     setOrder(null)
-    setRemoved(null)
-    setScreen({ name: 'list' })
+    setNotice(null)
+    setScreen({ name: 'home' })
   }
 
-  const toast = removed && (
+  const toast = notice && (
     <Toast
-      message={`Removed ${removed.line.person}'s ${removed.line.drink}`}
-      actionLabel="Undo"
+      message={notice.message}
+      tone={notice.removed ? 'danger' : 'success'}
+      actionLabel={notice.removed ? 'Undo' : undefined}
       onAction={undoRemove}
       onDismiss={dismissToast}
     />
@@ -97,7 +99,6 @@ export default function App() {
         <DrinkPicker
           menu={menu}
           editing={screen.editing}
-          knownNames={[...new Set(order.lines.map((l) => l.person))]}
           onSave={saveLine}
           onCancel={() => setScreen({ name: 'list' })}
         />
@@ -128,16 +129,30 @@ export default function App() {
           <OrderList
             menu={menu}
             lines={order.lines}
-            onAdd={() => setScreen({ name: 'pick' })}
-            onEdit={(line) => setScreen({ name: 'pick', editing: line })}
+            createdAt={order.createdAt}
+            printedId={printedId}
+            onPrinted={() => setPrintedId(undefined)}
+            onAdd={() => {
+              setPrintedId(undefined)
+              setScreen({ name: 'pick' })
+            }}
+            onEdit={(line) => {
+              setPrintedId(undefined)
+              setScreen({ name: 'pick', editing: line })
+            }}
             onDelete={removeLine}
             onLock={() => {
-              setRemoved(null)
+              setNotice(null)
               update({ locked: true })
+              setPrintedId(undefined)
               setScreen({ name: 'card' })
             }}
-            onSplit={() => setScreen({ name: 'split' })}
             onCancel={clearOrder}
+            onHome={() => {
+              setNotice(null)
+              setPrintedId(undefined)
+              setScreen({ name: 'home' })
+            }}
           />
           {toast}
         </>

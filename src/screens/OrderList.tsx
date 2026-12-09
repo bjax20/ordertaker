@@ -6,86 +6,132 @@ import type { OrderLine, StoreMenu } from '../lib/types'
 interface Props {
   menu: StoreMenu
   lines: OrderLine[]
+  createdAt: number
+  /** The line just added or edited: it "prints" onto the receipt. */
+  printedId?: string
+  /** Called once the print animation has played, so it never replays on return. */
+  onPrinted: () => void
   onAdd: () => void
   onEdit: (line: OrderLine) => void
   onDelete: (id: string) => void
   onLock: () => void
-  onSplit: () => void
   onCancel: () => void
+  onHome: () => void
 }
 
-export function OrderList({ menu, lines, onAdd, onEdit, onDelete, onLock, onSplit, onCancel }: Props) {
+/** Blank ruled lines on an empty receipt, so it reads as "nothing ordered yet". */
+const BLANK_LINES = 3
+
+const stamp = new Intl.DateTimeFormat('en-PH', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+
+export function OrderList(props: Props) {
+  const { menu, lines, createdAt, printedId, onPrinted, onAdd, onEdit, onDelete, onLock, onCancel, onHome } = props
   const bills = splitBill(menu, lines)
   const total = bills.reduce((s, b) => s + b.total, 0)
+  const empty = lines.length === 0
 
   return (
-    <main className="list">
+    <main className="screen list">
       <header className="bar">
-        <h1>{menu.name} order</h1>
-        <ConfirmButton className="link" confirmLabel="Tap again to discard" onConfirm={onCancel}>
+        <button className="round" onClick={onHome} aria-label="Back to shops">
+          <Icon name="back" size={20} />
+        </button>
+        <span className="bar-title">{menu.name}</span>
+        <ConfirmButton
+          className="pill ghost small"
+          title="Discard this order?"
+          message={`All ${lines.length} drink${lines.length === 1 ? '' : 's'} on this receipt will be cleared. You can't undo this.`}
+          confirmText="Discard order"
+          ask={!empty}
+          onConfirm={onCancel}
+        >
           Discard
         </ConfirmButton>
       </header>
 
-      {lines.length === 0 ? (
-        <div className="empty">
-          <p className="empty-title">No drinks yet</p>
-          <p>Add yours first, then hand the phone to the next person.</p>
-        </div>
-      ) : (
-        <>
-        <p className="hint list-hint">Tap a drink to change it.</p>
-        {bills.map((b) => (
-          <section key={b.person} className="person" aria-label={b.person}>
-            <h2>
-              {b.person} <span className="muted">{peso(b.total)}</span>
-            </h2>
-            {b.lines.map((l) => (
-              <div key={l.id} className="line">
-                <button className="line-body" onClick={() => onEdit(l)} aria-label={`Edit ${l.person}'s ${l.drink}`}>
-                  <span className="line-text">
-                    <strong>
-                      {menu.sizes[l.size]} · {l.drink}
-                    </strong>
-                    <span>
-                      {sugarLabel(l.sugar)} · {iceLabel(l.ice)}
-                      {l.toppings.length > 0 && ` · + ${l.toppings.join(', ')}`}
-                    </span>
-                    <span className="muted">{peso(linePrice(menu, l))}</span>
-                  </span>
-                </button>
-                <button className="icon" aria-label={`Remove ${l.person}'s ${l.drink}`} onClick={() => onDelete(l.id)}>
-                  <Icon name="close" size={18} />
-                </button>
-              </div>
-            ))}
-          </section>
-        ))}
-        </>
-      )}
+      <div className="receipt-wrap">
+        <article className="receipt" aria-label={`${menu.name} order`}>
+          <header className="receipt-head">
+            <h1>{menu.name}</h1>
+            <p className="mono">ORDER · {stamp.format(createdAt).toUpperCase()}</p>
+          </header>
 
-      <div className="actions">
-        <button className="secondary big with-icon" onClick={onAdd}>
-          <Icon name="plus" size={18} /> Add a drink
-        </button>
-        {lines.length > 0 && (
-          <>
-            <div className="total">
-              <span>
-                {lines.length} drink{lines.length === 1 ? '' : 's'}
-              </span>
-              <span>{peso(total)}</span>
-            </div>
-            <p className="fine">Prices may vary by branch.</p>
-            <button className="primary big" onClick={onLock}>
-              Lock &amp; show to cashier
-            </button>
-            <button className="link center" onClick={onSplit}>
-              Split bill
-            </button>
-          </>
-        )}
+          <hr className="perf" />
+
+          {bills.map((b) => (
+            <section key={b.person} className="r-person" aria-label={b.person}>
+              <h2 className="r-person-head">
+                <span>{b.person}</span>
+                <span className="mono">{peso(b.total)}</span>
+              </h2>
+              {b.lines.map((l) => (
+                <div
+                  key={l.id}
+                  className={`r-line-wrap ${l.id === printedId ? 'printed' : ''}`}
+                  onAnimationEnd={(e) => e.animationName === 'ink' && onPrinted()}
+                >
+                  <div className="r-line">
+                    <button className="r-line-body" onClick={() => onEdit(l)} aria-label={`Edit ${l.person}'s ${l.drink}`}>
+                      <strong>
+                        {menu.sizes[l.size]} {l.drink}
+                      </strong>
+                      <span>
+                        {sugarLabel(l.sugar)} · {iceLabel(l.ice)}
+                        {l.whitePearl && ' · White pearl'}
+                        {l.toppings.length > 0 && ` · + ${l.toppings.join(', ')}`}
+                      </span>
+                    </button>
+                    <span className="r-price mono">{peso(linePrice(menu, l))}</span>
+                    <button className="r-remove" aria-label={`Remove ${l.person}'s ${l.drink}`} onClick={() => onDelete(l.id)}>
+                      <Icon name="close" size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          ))}
+
+          {/* The next empty line on the receipt is the button. */}
+          <button className={`r-add ${empty ? 'pulse' : ''}`} onClick={onAdd}>
+            <span className="r-add-icon">
+              <Icon name="plus" size={16} />
+            </span>
+            Add a drink
+          </button>
+          {empty &&
+            Array.from({ length: BLANK_LINES }, (_, i) => <div key={i} className="r-blank" aria-hidden="true" />)}
+
+          <hr className="perf" />
+
+          <div className="r-total">
+            <span className="mono">
+              TOTAL{!empty && ` · ${lines.length} DRINK${lines.length === 1 ? '' : 'S'}`}
+            </span>
+            <strong className="mono">{peso(total)}</strong>
+          </div>
+          <p className="r-fine">Prices may vary by branch.</p>
+        </article>
       </div>
+
+      <footer className="dock">
+        <div className="dock-inner">
+          {empty ? (
+            <button className="pill primary grow" onClick={onAdd}>
+              Add a drink <Icon name="plus" size={18} />
+            </button>
+          ) : (
+            <button className="pill primary grow" onClick={onLock}>
+              Show cashier <Icon name="arrow" size={18} />
+            </button>
+          )}
+        </div>
+      </footer>
     </main>
   )
 }

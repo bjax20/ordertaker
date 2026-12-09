@@ -1,4 +1,4 @@
-import type { MenuItem, OrderLine, SizeCode, StoreMenu } from './types'
+import type { MenuItem, OrderLine, SizeCode, StoreMenu, TrendingOrder } from './types'
 
 export const MAX_TOPPINGS = 3
 
@@ -37,6 +37,28 @@ export function iceLabel(ice: string): string {
   return ice.charAt(0) + ice.slice(1).toLowerCase()
 }
 
+/** The free black-to-white pearl swap, worded for the cashier. */
+export const WHITE_PEARL_SWAP = 'White pearl instead of black'
+
+/** Whether a drink is one of the store's trending orders. */
+export function isTrending(menu: StoreMenu, category: string, drink: string): boolean {
+  return menu.trending?.orders.some((o) => o.category === category && o.drink === drink) ?? false
+}
+
+/** Price of a trending order, priced exactly like a real line. */
+export function trendingPrice(menu: StoreMenu, t: TrendingOrder): number {
+  return linePrice(menu, { ...t, id: '', person: '' })
+}
+
+export type TrendTier = 'Viral' | 'Popular' | 'Hidden gem'
+
+/** How famous a trending order is, as a word instead of a rank. */
+export function trendTier(videos: number): TrendTier {
+  if (videos >= 10) return 'Viral'
+  if (videos >= 3) return 'Popular'
+  return 'Hidden gem'
+}
+
 export interface CardRow {
   key: string
   qty: number
@@ -45,17 +67,19 @@ export interface CardRow {
   sugar: number
   ice: string
   toppings: string[]
+  whitePearl: boolean
 }
 
-/** Merge identical drinks (same drink, size, sugar, ice, toppings) into one row with a quantity. */
+/** Merge identical drinks (same drink, size, sugar, ice, pearls, toppings) into one row with a quantity. */
 export function cashierRows(lines: OrderLine[]): CardRow[] {
   const rows = new Map<string, CardRow>()
   for (const l of lines) {
     const toppings = [...l.toppings].sort()
-    const key = [l.drink, l.size, l.sugar, l.ice, toppings.join('+')].join('|')
+    const whitePearl = !!l.whitePearl
+    const key = [l.drink, l.size, l.sugar, l.ice, whitePearl ? 'wp' : '', toppings.join('+')].join('|')
     const existing = rows.get(key)
     if (existing) existing.qty += 1
-    else rows.set(key, { key, qty: 1, size: l.size, drink: l.drink, sugar: l.sugar, ice: l.ice, toppings })
+    else rows.set(key, { key, qty: 1, size: l.size, drink: l.drink, sugar: l.sugar, ice: l.ice, toppings, whitePearl })
   }
   return [...rows.values()]
 }

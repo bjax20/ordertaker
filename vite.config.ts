@@ -8,13 +8,17 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        // Precache the Latin font files too, so the app keeps its type offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-{wght,600}-*.woff2'],
+      },
       includeAssets: ['icon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'OrderNamin',
-        short_name: 'OrderNamin',
-        description: 'Order for the barkada without saying a word. Works offline.',
-        theme_color: '#f6f3ec',
-        background_color: '#f6f3ec',
+        name: 'ordertaker',
+        short_name: 'ordertaker',
+        description: 'one phone, every order. Group drink orders that work offline.',
+        theme_color: '#f5f5f5',
+        background_color: '#f5f5f5',
         display: 'standalone',
         start_url: '/',
         icons: [

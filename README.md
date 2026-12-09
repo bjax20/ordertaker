@@ -1,6 +1,6 @@
-# OrderNamin
+# ordertaker
 
-**Order milk tea for the barkada without saying a word.**
+**one phone. every order.**
 
 Pass your phone around, everyone taps in their own drink, then lock it and show the screen to the cashier. Works offline.
 

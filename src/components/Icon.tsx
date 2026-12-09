@@ -3,6 +3,7 @@ const paths = {
   close: 'M6 6l12 12M18 6L6 18',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
+  trash: 'M4 7h16M10 11v6M14 11v6M5.5 7l1 11.5a2 2 0 0 0 2 1.5h7a2 2 0 0 0 2-1.5l1-11.5M9 7V4.5h6V7',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   chevron: 'M9 6l6 6-6 6',
   back: 'M15 6l-6 6 6 6',

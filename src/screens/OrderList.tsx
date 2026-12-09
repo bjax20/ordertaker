@@ -89,7 +89,7 @@ export function OrderList(props: Props) {
                     </button>
                     <span className="r-price mono">{peso(linePrice(menu, l))}</span>
                     <button className="r-remove" aria-label={`Remove ${l.person}'s ${l.drink}`} onClick={() => onDelete(l.id)}>
-                      <Icon name="close" size={14} />
+                      <Icon name="trash" size={17} />
                     </button>
                   </div>
                 </div>
@@ -127,7 +127,7 @@ export function OrderList(props: Props) {
             </button>
           ) : (
             <button className="pill primary grow" onClick={onLock}>
-              Show cashier <Icon name="arrow" size={18} />
+              show cashier <Icon name="arrow" size={18} />
             </button>
           )}
         </div>

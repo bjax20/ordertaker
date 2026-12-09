@@ -77,7 +77,7 @@ export function CashierCard({ lines, onEdit, onFinish }: Props) {
         </button>
         {canRotate && (
           <button className="pill ghost small rotate" onClick={() => setSideways((s) => !s)} aria-pressed={sideways}>
-            {sideways ? 'Rotate back' : 'Rotate'}
+            {sideways ? 'rotate back' : 'rotate'}
           </button>
         )}
         <ConfirmButton

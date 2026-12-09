@@ -19,6 +19,41 @@ interface Props {
   onHome: () => void
 }
 
+/** A little empty-ish cup with a "+" badge; its tea fills up while the button is pressed. */
+function AddCup() {
+  return (
+    <span className="r-add-cup" aria-hidden="true">
+      <svg viewBox="0 0 32 40" width="30" height="37">
+        <defs>
+          <clipPath id="r-add-clip">
+            <path d="M6 12h20l-2.4 22.6a2.5 2.5 0 0 1-2.5 2.4h-10.2a2.5 2.5 0 0 1-2.5-2.4z" />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#r-add-clip)">
+          <rect className="r-add-tea" x="0" y="0" width="32" height="40" fill="var(--accent)" />
+          <circle cx="12.5" cy="33" r="1.8" fill="var(--ink)" />
+          <circle cx="17" cy="34" r="1.8" fill="var(--ink)" />
+          <circle cx="20.5" cy="32.2" r="1.8" fill="var(--ink)" />
+        </g>
+        <path d="M18 12l3.5-9.5h3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M6 12h20l-2.4 22.6a2.5 2.5 0 0 1-2.5 2.4h-10.2a2.5 2.5 0 0 1-2.5-2.4z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path d="M4 12h24" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+      <span className="r-add-badge">
+        <svg viewBox="0 0 12 12" width="9" height="9">
+          <path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </span>
+    </span>
+  )
+}
+
 /** Blank ruled lines on an empty receipt, so it reads as "nothing ordered yet". */
 const BLANK_LINES = 3
 
@@ -99,10 +134,8 @@ export function OrderList(props: Props) {
 
           {/* The next empty line on the receipt is the button. */}
           <button className={`r-add ${empty ? 'pulse' : ''}`} onClick={onAdd}>
-            <span className="r-add-icon">
-              <Icon name="plus" size={16} />
-            </span>
-            Add a drink
+            <AddCup />
+            add a drink
           </button>
           {empty &&
             Array.from({ length: BLANK_LINES }, (_, i) => <div key={i} className="r-blank" aria-hidden="true" />)}

@@ -206,3 +206,24 @@ export function playIce(level: string): void {
     /* Sound is a bonus. */
   }
 }
+
+/**
+ * A drink was added: a quick, soft two-note "ta-da" upward (a third note when several were added
+ * at once). Same rounded tones as the sugar notes, so the app sounds like one family.
+ */
+export function playAdded(count = 1): void {
+  try {
+    const c = audio()
+    if (!c) return
+    const out = voice(c, 'added')
+    const soften = c.createBiquadFilter()
+    soften.type = 'lowpass'
+    soften.frequency.value = 2400
+    soften.connect(out)
+    const t = c.currentTime
+    const notes = count > 1 ? [659, 784, 1047] : [784, 1047]
+    notes.forEach((f, i) => tink(c, soften, t + i * 0.085, f, 0.08))
+  } catch {
+    /* Sound is a bonus. */
+  }
+}

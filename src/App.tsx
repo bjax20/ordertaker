@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { Toast } from './components/Toast'
+import { playAdded } from './lib/sound'
 import { loadOrder, newOrder, saveOrder } from './lib/storage'
 import type { Order, OrderLine } from './lib/types'
 import { getStore } from './stores'
@@ -89,6 +90,7 @@ export default function App() {
           ? `Added ${saved.length} drinks for ${line.person}. Pass the phone!`
           : `Added ${line.person}'s drink. Pass the phone!`,
     })
+    if (!exists) playAdded(saved.length)
     setPrintedIds(saved.map((l) => l.id))
     setScreen({ name: 'list' })
   }

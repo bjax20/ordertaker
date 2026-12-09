@@ -438,7 +438,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
           )}
           {/* Looks gray until ready but stays tappable, so a tap can point at what's missing. */}
           <button className={`pill primary grow ${ready ? '' : 'waiting'}`} onClick={submit} aria-disabled={!ready}>
-            {editing ? 'Save drink' : qty > 1 ? `Add ${qty}` : 'Add'}
+            {editing ? 'save drink' : qty > 1 ? `add ${qty}` : 'add'}
             {price !== null && <span className="price-tag num">{peso(price)}</span>}
           </button>
         </div>

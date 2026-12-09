@@ -73,7 +73,7 @@ export function CashierCard({ lines, onEdit, onFinish }: Props) {
       </div>
       <nav className="card-actions" aria-label="Order actions">
         <button className="pill ghost small" onClick={onEdit}>
-          <Icon name="back" size={16} /> Back
+          <Icon name="back" size={16} /> back
         </button>
         {canRotate && (
           <button className="pill ghost small rotate" onClick={() => setSideways((s) => !s)} aria-pressed={sideways}>
@@ -87,7 +87,7 @@ export function CashierCard({ lines, onEdit, onFinish }: Props) {
           confirmText="Finish order"
           onConfirm={onFinish}
         >
-          Finish
+          finish
         </ConfirmButton>
       </nav>
     </main>

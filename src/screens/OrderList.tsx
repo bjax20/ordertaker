@@ -51,7 +51,7 @@ export function OrderList(props: Props) {
           ask={!empty}
           onConfirm={onCancel}
         >
-          Discard
+          discard
         </ConfirmButton>
       </header>
 

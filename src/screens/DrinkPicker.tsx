@@ -33,7 +33,7 @@ const FIELDS: Field[] = ['name', 'drink', 'size', 'sugar', 'ice']
 const MAX_QTY = 10
 
 const NEEDS: Record<Field, string> = {
-  name: 'Type your name',
+  name: 'Type a name',
   drink: 'Pick a drink',
   size: 'Pick a size',
   sugar: 'Pick a sugar level',
@@ -269,7 +269,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
       <section className="card-box field">
         <h2 id="h-name">
           {step('name')}
-          <label htmlFor="person">Your name</label>
+          <label htmlFor="person">Who's it for?</label>
         </h2>
         {hint('name')}
         <input

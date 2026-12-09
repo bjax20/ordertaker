@@ -3,6 +3,7 @@ import { IceCup } from '../components/CupIcon'
 import { SugarSlider } from '../components/SugarSlider'
 import { Icon } from '../components/Icon'
 import { newId } from '../lib/id'
+import { playIce, playSugar } from '../lib/sound'
 import {
   allowedIce,
   availableSizes,
@@ -359,7 +360,10 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
         <SugarSlider
           levels={[...menu.sugar_levels].sort((a, b) => a.percent - b.percent)}
           value={sugar}
-          onChange={setSugar}
+          onChange={(p) => {
+            setSugar(p)
+            playSugar(p)
+          }}
           labelledBy="h-sugar"
         />
       </section>
@@ -374,7 +378,10 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
               aria-pressed={ice === l}
               aria-label={iceLabel(l)}
               disabled={!ices.includes(l)}
-              onClick={() => setIce(l)}
+              onClick={() => {
+                setIce(l)
+                playIce(l)
+              }}
             >
               <IceCup level={l} />
               <span>{ICE_SHORT[l] ?? l}</span>

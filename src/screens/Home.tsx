@@ -2,7 +2,8 @@ import { ConfirmButton } from '../components/ConfirmButton'
 import { CupToy } from '../components/CupToy'
 import { Icon } from '../components/Icon'
 import { StoreIcon } from '../components/StoreIcon'
-import { TipJar } from '../components/TipJar'
+// Tip button hidden until the app has regular users; restore this import and <TipJar /> below.
+// import { TipJar } from '../components/TipJar'
 import { Wordmark } from '../components/Logo'
 import type { Order } from '../lib/types'
 import { getStore, STORES } from '../stores'
@@ -55,7 +56,7 @@ export function Home({ order, onStart, onResume }: Props) {
                     </div>
                     <div className="shop-actions">
                       <button className="pill primary small grow" onClick={onResume}>
-                        Continue order <Icon name="arrow" size={16} />
+                        continue order <Icon name="arrow" size={16} />
                       </button>
                     </div>
                   </li>
@@ -100,19 +101,19 @@ export function Home({ order, onStart, onResume }: Props) {
                 <Icon name="plus" size={18} />
               </span>
               <span className="shop-text">
-                <strong>More shops brewing.</strong>
-                <span>Just CoCo milk tea for now. Built for group orders that get messy.</span>
+                <strong>more shops brewing.</strong>
+                <span>only coco milktea for now. i couldn't wait to use it myself. more shops later!</span>
               </span>
             </li>
           </ul>
 
-          <p className="trust">Works offline · No sign-up · Free</p>
+          <p className="trust">works offline · no sign-up · free</p>
         </section>
       </main>
 
       <footer className="foot">
-        <TipJar />
-        <p>Fan-made, not affiliated with any shop. Menus and prices may vary by branch.</p>
+        {/* <TipJar /> */}
+        <p>not affiliated with any shop. menus and prices may vary by branch.</p>
       </footer>
     </div>
   )

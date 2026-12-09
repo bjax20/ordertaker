@@ -49,6 +49,14 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
   // Bumped each time the gray button is tapped; non-zero means show what's missing.
   const [nudges, setNudges] = useState(0)
   const tabsRef = useRef<HTMLDivElement>(null)
+  const trendsRef = useRef<HTMLDivElement>(null)
+
+  // Editing a drink: bring its recommended card (exact or customized) into view in the strip.
+  useEffect(() => {
+    const strip = trendsRef.current
+    const card = strip?.querySelector<HTMLElement>('.trend.on, .trend.tweaked')
+    if (strip && card) strip.scrollLeft = Math.max(0, card.offsetLeft - strip.offsetLeft - 20)
+  }, [])
 
   // Keep the active category tab visible inside the horizontal strip (without moving the page).
   useEffect(() => {
@@ -211,18 +219,25 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
         </h1>
       </div>
 
-      {!editing && menu.trending && (
+      {menu.trending && (
         <section className="card-box field" aria-labelledby="h-trending">
           <h2 id="h-trending">
             <span className="tag">{menu.trending.source}</span>
             Recommended
           </h2>
-          <div className="trends">
+          <div className="trends" ref={trendsRef}>
             {menu.trending.orders.map((t) => {
               const on = matchesTrending(t)
+              // Same drink as this preset but with changes: tapping resets it to the preset.
+              const tweaked = !on && t.category === category && t.drink === drink
               const tier = trendTier(t.videos)
               return (
-                <button key={t.drink} className={`trend ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => (on ? clearDrink() : applyTrending(t))}>
+                <button
+                  key={t.drink}
+                  className={`trend ${on ? 'on' : tweaked ? 'tweaked' : ''}`}
+                  aria-pressed={on}
+                  onClick={() => (on ? clearDrink() : applyTrending(t))}
+                >
                   <span className={`tier tier-${tier.split(' ')[0].toLowerCase()}`}>{tier}</span>
                   <strong>{t.drink}</strong>
                   <span className="trend-opts">
@@ -233,6 +248,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
                   </span>
                   <span className="trend-foot">
                     <span className="mono">{peso(trendingPrice(menu, t))}</span>
+                    {tweaked && <span className="tweak-note">Customized · tap to reset</span>}
                   </span>
                 </button>
               )

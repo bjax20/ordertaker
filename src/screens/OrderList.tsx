@@ -160,7 +160,7 @@ export function OrderList(props: Props) {
             </button>
           ) : (
             <button className="pill primary grow" onClick={onLock}>
-              show cashier <Icon name="arrow" size={18} />
+              show the cashier <Icon name="arrow" size={18} />
             </button>
           )}
         </div>

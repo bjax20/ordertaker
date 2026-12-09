@@ -7,11 +7,11 @@ import { useId } from 'react'
 export type StoreIconKind = 'milk-tea'
 
 /** Sealed milk tea cup: straw poked through the film top, a milk swirl in the tea, pearls at the bottom. */
-function MilkTea() {
+export function MilkTea({ size = 34 }: { size?: number }) {
   const clip = useId()
   const body = 'M11 14h26l-3 28.5a3 3 0 0 1-3 2.5H17a3 3 0 0 1-3-2.5z'
   return (
-    <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
       <defs>
         <clipPath id={clip}>
           <path d={body} />

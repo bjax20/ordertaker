@@ -2,6 +2,7 @@ import { ConfirmButton } from '../components/ConfirmButton'
 import { CupToy } from '../components/CupToy'
 import { Icon } from '../components/Icon'
 import { StoreIcon } from '../components/StoreIcon'
+import { TipJar } from '../components/TipJar'
 import { Wordmark } from '../components/Logo'
 import type { Order } from '../lib/types'
 import { getStore, STORES } from '../stores'
@@ -110,7 +111,7 @@ export function Home({ order, onStart, onResume }: Props) {
       </main>
 
       <footer className="foot">
-        <Wordmark />
+        <TipJar />
         <p>Fan-made, not affiliated with any shop. Menus and prices may vary by branch.</p>
       </footer>
     </div>

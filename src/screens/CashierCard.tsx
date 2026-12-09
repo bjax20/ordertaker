@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { Icon } from '../components/Icon'
 import { cashierRows, iceLabel, sugarLabel, WHITE_PEARL_SWAP } from '../lib/order'
@@ -11,14 +11,8 @@ interface Props {
   onFinish: () => void
 }
 
-type OrientationLock = ScreenOrientation & { lock?: (o: string) => Promise<void> }
-
-/** Rotation lock only exists on touch browsers that allow it (mainly Android Chrome). */
-const canRotate =
-  typeof window !== 'undefined' &&
-  window.matchMedia('(pointer: coarse)').matches &&
-  typeof (screen.orientation as OrientationLock | undefined)?.lock === 'function' &&
-  typeof document.documentElement.requestFullscreen === 'function'
+/** Phones and tablets: turning the receipt sideways helps when the cashier is across the counter. */
+const canRotate = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
 /** Keep the screen awake while the cashier is reading. */
 function useWakeLock() {
@@ -41,26 +35,14 @@ function useWakeLock() {
   }, [])
 }
 
-async function goLandscape() {
-  try {
-    await document.documentElement.requestFullscreen()
-    await (screen.orientation as OrientationLock).lock?.('landscape')
-  } catch {
-    /* refused: the layout still reads in portrait */
-  }
-}
-
 export function CashierCard({ lines, onEdit, onSplit, onFinish }: Props) {
   useWakeLock()
   const rows = cashierRows(lines)
-
-  const leave = (fn: () => void) => () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
-    fn()
-  }
+  // Sideways is drawn with CSS (no fullscreen, so no browser banner); tap Rotate again to undo.
+  const [sideways, setSideways] = useState(false)
 
   return (
-    <main className="card">
+    <main className={`card ${sideways ? 'sideways' : ''}`}>
       {/* One big receipt for the cashier: plain high-contrast text, in the order they key it into the till. */}
       <div className="card-inner">
         <article className="till">
@@ -91,15 +73,15 @@ export function CashierCard({ lines, onEdit, onSplit, onFinish }: Props) {
         </article>
       </div>
       <nav className="card-actions" aria-label="Order actions">
-        <button className="pill ghost small" onClick={leave(onEdit)}>
+        <button className="pill ghost small" onClick={onEdit}>
           <Icon name="back" size={16} /> Back
         </button>
         {canRotate && (
-          <button className="pill ghost small" onClick={goLandscape}>
-            Rotate
+          <button className="pill ghost small rotate" onClick={() => setSideways((s) => !s)} aria-pressed={sideways}>
+            {sideways ? 'Rotate back' : 'Rotate'}
           </button>
         )}
-        <button className="pill ghost small" onClick={leave(onSplit)}>
+        <button className="pill ghost small" onClick={onSplit}>
           Split bill
         </button>
         <ConfirmButton
@@ -107,7 +89,7 @@ export function CashierCard({ lines, onEdit, onSplit, onFinish }: Props) {
           title="Finish this order?"
           message="Done at the counter? This clears the order so you can start a new one."
           confirmText="Finish order"
-          onConfirm={leave(onFinish)}
+          onConfirm={onFinish}
         >
           Finish
         </ConfirmButton>

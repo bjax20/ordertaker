@@ -20,13 +20,17 @@ import type { OrderLine, SizeCode, StoreMenu, TrendingOrder } from '../lib/types
 interface Props {
   menu: StoreMenu
   editing?: OrderLine
-  onSave: (line: OrderLine) => void
+  /** One line when editing; when adding, one line per copy (each its own drink, so each can be edited or removed alone). */
+  onSave: (lines: OrderLine[]) => void
   onCancel: () => void
 }
 
 type Field = 'name' | 'drink' | 'size' | 'sugar' | 'ice'
 const FIELDS: Field[] = ['name', 'drink', 'size', 'sugar', 'ice']
 /** What to tell someone who taps the gray button with this field still empty. */
+/** Most copies of one drink added in a single tap. */
+const MAX_QTY = 10
+
 const NEEDS: Record<Field, string> = {
   name: 'Type your name',
   drink: 'Pick a drink',
@@ -45,6 +49,8 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
   const [ice, setIce] = useState<string | null>(editing?.ice ?? null)
   const [toppings, setToppings] = useState<string[]>(editing?.toppings ?? [])
   const [whitePearl, setWhitePearl] = useState(editing?.whitePearl ?? false)
+  // How many of this exact drink to add. Only when adding; an edit changes one drink.
+  const [qty, setQty] = useState(1)
   const nameRef = useRef<HTMLInputElement>(null)
   // Bumped each time the gray button is tapped; non-zero means show what's missing.
   const [nudges, setNudges] = useState(0)
@@ -150,8 +156,8 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
 
   const submit = () => {
     if (!ready) return showMissing()
-    onSave({
-      id: editing?.id ?? newId(),
+    const line = (id: string): OrderLine => ({
+      id,
       person: person.trim(),
       category,
       drink: drink!,
@@ -161,9 +167,11 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
       toppings,
       ...(whitePearl && item?.pearl ? { whitePearl: true } : {}),
     })
+    onSave(editing ? [line(editing.id)] : Array.from({ length: qty }, () => line(newId())))
   }
 
-  const price = item && size ? linePrice(menu, { category, drink: drink!, size, toppings } as OrderLine) : null
+  const unitPrice = item && size ? linePrice(menu, { category, drink: drink!, size, toppings } as OrderLine) : null
+  const price = unitPrice === null ? null : unitPrice * (editing ? 1 : qty)
 
 
   /** Numbered step marker that turns into a check once the field is filled. */
@@ -408,9 +416,22 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
 
       <footer className="dock">
         <div className="dock-inner">
+          {!editing && (
+            <div className="stepper" role="group" aria-label="How many">
+              <button onClick={() => setQty((q) => q - 1)} disabled={qty <= 1} aria-label="One less">
+                <Icon name="minus" size={18} />
+              </button>
+              <output className="num" aria-live="polite" aria-label={`${qty} ${qty === 1 ? 'drink' : 'drinks'}`}>
+                {qty}
+              </output>
+              <button onClick={() => setQty((q) => q + 1)} disabled={qty >= MAX_QTY} aria-label="One more">
+                <Icon name="plus" size={18} />
+              </button>
+            </div>
+          )}
           {/* Looks gray until ready but stays tappable, so a tap can point at what's missing. */}
           <button className={`pill primary grow ${ready ? '' : 'waiting'}`} onClick={submit} aria-disabled={!ready}>
-            {editing ? 'Save drink' : 'Add to order'}
+            {editing ? 'Save drink' : qty > 1 ? `Add ${qty}` : 'Add'}
             {price !== null && <span className="price-tag num">{peso(price)}</span>}
           </button>
         </div>

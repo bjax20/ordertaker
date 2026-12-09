@@ -10,9 +10,8 @@ Milk tea shops like CoCo have a lot of options per drink: size, sugar level, ice
 
 ## How it works
 
-1. **Pass the phone.** Each person enters their name and picks their drink. Size, sugar and ice are required, so nothing gets forgotten. Sizes a drink doesn't come in are greyed out, and combinations the shop can't make (like a hot slush) are blocked.
-2. **Lock & show to cashier.** A high-contrast card in the order the cashier keys it into the till: size, drink, sugar, ice, toppings. Identical drinks are merged (`LARGE ×2`). There are no names or prices on it, and the screen stays awake.
-3. **Split bill.** See who owes what, then copy it into the group chat.
+1. **Pass the phone.** Each person enters their name and picks their drink. Size, sugar and ice are required, so nothing gets forgotten. Sizes a drink doesn't come in are greyed out, and combinations the shop can't make (like a hot slush) are blocked. Want the same drink twice? Tap **+** next to Add.
+2. **Lock & show to cashier.** A high-contrast card in the order the cashier keys it into the till: size, drink, sugar, ice, toppings. Identical drinks are merged (`3×`). There are no names or prices on it, and the screen stays awake.
 
 ## Design decisions
 
@@ -22,6 +21,7 @@ Milk tea shops like CoCo have a lot of options per drink: size, sugar level, ice
 | Offline PWA, no backend | It costs nothing to run, can be installed from a link, and the order survives the app closing (`localStorage`, expires after 24h). |
 | Sugar/ice must be chosen explicitly | Those are what people forget to say. Defaulting them to "Normal" would hide mistakes. |
 | Cashier card shows no names or prices | The cashier only needs what to make. Prices vary by branch, and the till is the source of truth. |
+| A quantity adds separate drinks | Three of the same drink are three lines, not one line with a count. Each can still be edited or removed on its own, and the cashier card merges them back into `3×`. |
 | Menus are data files | Adding a shop means adding a JSON file under `src/stores/`, with no code changes. |
 
 ## Adding a shop or a rule

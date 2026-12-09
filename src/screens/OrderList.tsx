@@ -7,8 +7,8 @@ interface Props {
   menu: StoreMenu
   lines: OrderLine[]
   createdAt: number
-  /** The line just added or edited: it "prints" onto the receipt. */
-  printedId?: string
+  /** The lines just added or edited: they "print" onto the receipt. */
+  printedIds: string[]
   /** Called once the print animation has played, so it never replays on return. */
   onPrinted: () => void
   onAdd: () => void
@@ -31,7 +31,7 @@ const stamp = new Intl.DateTimeFormat('en-PH', {
 })
 
 export function OrderList(props: Props) {
-  const { menu, lines, createdAt, printedId, onPrinted, onAdd, onEdit, onDelete, onLock, onCancel, onHome } = props
+  const { menu, lines, createdAt, printedIds, onPrinted, onAdd, onEdit, onDelete, onLock, onCancel, onHome } = props
   const bills = splitBill(menu, lines)
   const total = bills.reduce((s, b) => s + b.total, 0)
   const empty = lines.length === 0
@@ -73,7 +73,7 @@ export function OrderList(props: Props) {
               {b.lines.map((l) => (
                 <div
                   key={l.id}
-                  className={`r-line-wrap ${l.id === printedId ? 'printed' : ''}`}
+                  className={`r-line-wrap ${printedIds.includes(l.id) ? 'printed' : ''}`}
                   onAnimationEnd={(e) => e.animationName === 'ink' && onPrinted()}
                 >
                   <div className="r-line">

@@ -7,9 +7,9 @@ import { CashierCard } from './screens/CashierCard'
 import { DrinkPicker } from './screens/DrinkPicker'
 import { Home } from './screens/Home'
 import { OrderList } from './screens/OrderList'
-import { SplitBill } from './screens/SplitBill'
+// Split bill is switched off for now; src/screens/SplitBill.tsx is kept to bring it back.
 
-type Screen = { name: 'home' } | { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' } | { name: 'split' }
+type Screen = { name: 'home' } | { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' }
 
 /** A short confirmation at the bottom; carries the removed drink when it can be undone. */
 interface Notice {
@@ -23,7 +23,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(() => (loadOrder()?.locked ? { name: 'card' } : { name: 'home' }))
   const [notice, setNotice] = useState<Notice | null>(null)
   // The line that should "print" onto the receipt next time the list shows.
-  const [printedId, setPrintedId] = useState<string | undefined>()
+  const [printedIds, setPrintedIds] = useState<string[]>([])
   const dismissToast = useCallback(() => setNotice(null), [])
 
   useEffect(() => {
@@ -50,13 +50,19 @@ export default function App() {
   const menu = getStore(order.storeId)
   const update = (patch: Partial<Order>) => setOrder({ ...order, ...patch })
 
-  const saveLine = (line: OrderLine) => {
+  /** One edited line, or one or more new copies of the same drink. */
+  const saveLines = (saved: OrderLine[]) => {
+    const [line] = saved
     const exists = order.lines.some((l) => l.id === line.id)
-    update({ lines: exists ? order.lines.map((l) => (l.id === line.id ? line : l)) : [...order.lines, line] })
+    update({ lines: exists ? order.lines.map((l) => (l.id === line.id ? line : l)) : [...order.lines, ...saved] })
     setNotice({
-      message: exists ? `Saved ${line.person}'s drink.` : `Added ${line.person}'s drink. Pass the phone!`,
+      message: exists
+        ? `Saved ${line.person}'s drink.`
+        : saved.length > 1
+          ? `Added ${saved.length} drinks for ${line.person}. Pass the phone!`
+          : `Added ${line.person}'s drink. Pass the phone!`,
     })
-    setPrintedId(line.id)
+    setPrintedIds(saved.map((l) => l.id))
     setScreen({ name: 'list' })
   }
 
@@ -99,7 +105,7 @@ export default function App() {
         <DrinkPicker
           menu={menu}
           editing={screen.editing}
-          onSave={saveLine}
+          onSave={saveLines}
           onCancel={() => setScreen({ name: 'list' })}
         />
       )
@@ -111,16 +117,7 @@ export default function App() {
             update({ locked: false })
             setScreen({ name: 'list' })
           }}
-          onSplit={() => setScreen({ name: 'split' })}
           onFinish={clearOrder}
-        />
-      )
-    case 'split':
-      return (
-        <SplitBill
-          menu={menu}
-          lines={order.lines}
-          onBack={() => setScreen(order.locked ? { name: 'card' } : { name: 'list' })}
         />
       )
     default:
@@ -130,27 +127,27 @@ export default function App() {
             menu={menu}
             lines={order.lines}
             createdAt={order.createdAt}
-            printedId={printedId}
-            onPrinted={() => setPrintedId(undefined)}
+            printedIds={printedIds}
+            onPrinted={() => setPrintedIds([])}
             onAdd={() => {
-              setPrintedId(undefined)
+              setPrintedIds([])
               setScreen({ name: 'pick' })
             }}
             onEdit={(line) => {
-              setPrintedId(undefined)
+              setPrintedIds([])
               setScreen({ name: 'pick', editing: line })
             }}
             onDelete={removeLine}
             onLock={() => {
               setNotice(null)
               update({ locked: true })
-              setPrintedId(undefined)
+              setPrintedIds([])
               setScreen({ name: 'card' })
             }}
             onCancel={clearOrder}
             onHome={() => {
               setNotice(null)
-              setPrintedId(undefined)
+              setPrintedIds([])
               setScreen({ name: 'home' })
             }}
           />

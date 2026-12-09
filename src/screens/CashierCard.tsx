@@ -7,7 +7,6 @@ import type { OrderLine } from '../lib/types'
 interface Props {
   lines: OrderLine[]
   onEdit: () => void
-  onSplit: () => void
   onFinish: () => void
 }
 
@@ -35,7 +34,7 @@ function useWakeLock() {
   }, [])
 }
 
-export function CashierCard({ lines, onEdit, onSplit, onFinish }: Props) {
+export function CashierCard({ lines, onEdit, onFinish }: Props) {
   useWakeLock()
   const rows = cashierRows(lines)
   // Sideways is drawn with CSS (no fullscreen, so no browser banner); tap Rotate again to undo.
@@ -81,9 +80,6 @@ export function CashierCard({ lines, onEdit, onSplit, onFinish }: Props) {
             {sideways ? 'Rotate back' : 'Rotate'}
           </button>
         )}
-        <button className="pill ghost small" onClick={onSplit}>
-          Split bill
-        </button>
         <ConfirmButton
           className="pill primary small"
           title="Finish this order?"

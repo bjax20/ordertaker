@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { Toast } from './components/Toast'
 import { loadOrder, newOrder, saveOrder } from './lib/storage'
 import type { Order, OrderLine } from './lib/types'
@@ -32,6 +32,33 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [screen.name])
+
+  // The phone's back button (and swipe-back) steps back one screen instead of leaving the site.
+  // While off the home screen there is one extra history entry; pressing back pops it and we
+  // move back a screen ourselves. Leaving to home with the app's own buttons pops it quietly.
+  const atHome = !order || screen.name === 'home'
+  useEffect(() => {
+    const guarded = history.state?.ordertaker === true
+    if (!atHome && !guarded) history.pushState({ ordertaker: true }, '')
+    if (atHome && guarded) history.back()
+  }, [atHome, screen.name])
+
+  /** What the phone's back button does on each screen: the same as that screen's own back/close button. */
+  const onPhoneBack = useEffectEvent(() => {
+    if (screen.name === 'pick') setScreen({ name: 'list' })
+    else if (screen.name === 'card') {
+      setOrder((o) => o && { ...o, locked: false })
+      setScreen({ name: 'list' })
+    } else if (screen.name === 'list') {
+      setNotice(null)
+      setPrintedIds([])
+      setScreen({ name: 'home' })
+    }
+  })
+  useEffect(() => {
+    window.addEventListener('popstate', onPhoneBack)
+    return () => window.removeEventListener('popstate', onPhoneBack)
+  }, [])
 
   if (!order || screen.name === 'home') {
     return (

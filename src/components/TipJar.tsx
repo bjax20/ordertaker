@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { playBoba } from '../lib/sound'
 import { MilkTea } from './StoreIcon'
 
-/** The dev's personal GCash "Receive money" QR, served from public/. */
-const QR_SRC = '/gcash-qr.jpg'
+/**
+ * The dev's personal GCash "Receive money" QR. Kept out of the git repo: it lives in the project's
+ * Vercel Blob store (public, read-only URL). The service worker caches it after the first view.
+ */
+const QR_SRC = 'https://nahyoaeylscemsfm.public.blob.vercel-storage.com/tip/gcash-qr.jpg'
 const QR_FILE = 'ordertaker-gcash-qr.jpg'
 
 /**
@@ -55,10 +58,17 @@ function TipSheet({ onClose }: { onClose: () => void }) {
       // The person closed the share sheet: nothing else to do.
       if (e instanceof DOMException && e.name === 'AbortError') return
     }
-    const a = document.createElement('a')
-    a.href = QR_SRC
-    a.download = QR_FILE
-    a.click()
+    // Browsers ignore `download` across sites, so fetch it and save a same-origin copy.
+    try {
+      const url = URL.createObjectURL(await (await fetch(QR_SRC)).blob())
+      const a = document.createElement('a')
+      a.href = url
+      a.download = QR_FILE
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    } catch {
+      window.open(QR_SRC, '_blank', 'noopener')
+    }
   }
 
   return (

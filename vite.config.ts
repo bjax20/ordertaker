@@ -10,7 +10,19 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: {
         // Precache the Latin font files too, so the app keeps its type offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,ico}', '**/*-latin-{wght,600}-*.woff2'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-{wght,600}-*.woff2'],
+        // The tip QR lives in Vercel Blob, not the build: keep a copy once it's been seen.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.hostname.endsWith('.public.blob.vercel-storage.com'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'blob-files',
+              expiration: { maxEntries: 10 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
       includeAssets: ['icon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {

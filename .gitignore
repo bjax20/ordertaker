@@ -28,4 +28,6 @@ DESIGN.md
 research/
 
 .vercel
-public/gcash-qr.jpg
+assets/gcash_qr_code.jpg
+
+.env*

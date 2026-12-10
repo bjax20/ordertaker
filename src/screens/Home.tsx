@@ -1,6 +1,8 @@
 import { ConfirmButton } from '../components/ConfirmButton'
 import { CupToy } from '../components/CupToy'
 import { Icon } from '../components/Icon'
+import { InstallLink } from '../components/InstallLink'
+import { LaunchVideo } from '../components/LaunchVideo'
 import { StoreIcon } from '../components/StoreIcon'
 // Tip button hidden until the app has regular users; restore this import and <TipJar /> below.
 // import { TipJar } from '../components/TipJar'
@@ -108,11 +110,14 @@ export function Home({ order, onStart, onResume }: Props) {
           </ul>
 
           <p className="trust">works offline · no sign-up · free</p>
+
+          <LaunchVideo />
         </section>
       </main>
 
       <footer className="foot">
         {/* <TipJar /> */}
+        <InstallLink />
         <p>not affiliated with any shop. menus and prices may vary by branch.</p>
       </footer>
     </div>

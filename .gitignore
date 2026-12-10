@@ -31,3 +31,6 @@ research/
 assets/gcash_qr_code.jpg
 
 .env*
+
+# Launch video (Remotion project + recordings), kept off GitHub
+launch-video/

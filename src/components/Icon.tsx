@@ -9,6 +9,8 @@ const paths = {
   back: 'M15 6l-6 6 6 6',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   copy: 'M9 9h10v10H9zM5 15V5h10',
+  play: 'M8 5.5v13l11-6.5z',
+  share: 'M12 3v12M8 7l4-4 4 4M7 11H5.5v9.5h13V11H17',
 } as const
 
 export type IconName = keyof typeof paths

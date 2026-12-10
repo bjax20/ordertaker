@@ -209,7 +209,6 @@ h1, h2, p, figure { margin: 0; }
 .shop.soon .shop-logo { background: var(--ghost); color: var(--faint); }
 .shop.soon .shop-text strong { color: var(--muted); }
 .shop.soon .shop-text span { color: var(--faint); }
-.trust { text-align: center; color: var(--faint); font-size: 13px; letter-spacing: -0.01em; padding-top: 0.5rem; }
 
 .foot {
   display: flex; flex-direction: column; align-items: center; gap: 0.625rem; text-align: center;

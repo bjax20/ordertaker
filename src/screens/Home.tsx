@@ -109,8 +109,6 @@ export function Home({ order, onStart, onResume }: Props) {
             </li>
           </ul>
 
-          <p className="trust">works offline · no sign-up · free</p>
-
           <LaunchVideo />
         </section>
       </main>
@@ -118,7 +116,7 @@ export function Home({ order, onStart, onResume }: Props) {
       <footer className="foot">
         {/* <TipJar /> */}
         <InstallLink />
-        <p>not affiliated with any shop. menus and prices may vary by branch.</p>
+        <p>free · no sign-up · not affiliated with any shop · menus and prices may vary by branch</p>
       </footer>
     </div>
   )

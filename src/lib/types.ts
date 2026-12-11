@@ -2,17 +2,23 @@ import type { StoreIconKind } from '../components/StoreIcon'
 
 export type SizeCode = 'REG' | 'LRG'
 
+/** A drink you might not get: a promo that may have ended, or one only some branches make. */
+export type Availability = 'promo' | 'some-branches'
+
 export interface MenuItem {
   name: string
   REG: number | null
   LRG: number | null
   /** Comes with black pearls, which can be swapped for white pearls at no charge. */
   pearl?: boolean
+  availability?: Availability
 }
 
 export interface Category {
   name: string
   items: MenuItem[]
+  /** Applies to every drink in the category. */
+  availability?: Availability
 }
 
 export interface Rule {

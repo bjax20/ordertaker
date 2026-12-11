@@ -6,6 +6,9 @@ import { newId } from '../lib/id'
 import { playIce, playSugar } from '../lib/sound'
 import {
   allowedIce,
+  availability,
+  availabilityHint,
+  AVAILABILITY_TAG,
   availableSizes,
   findItem,
   iceLabel,
@@ -80,6 +83,12 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
   const sizes = item ? availableSizes(item) : []
   const ices = allowedIce(menu, category)
   const blockedIce = menu.ice_levels.filter((i) => !ices.includes(i))
+  // Warn about the picked drink if it might not be there, else about the whole tab if it's all promo or branch-only.
+  const tabCategory = menu.categories.find((c) => c.name === tab)
+  const pickedHere = drink && category === tab ? availability(menu, tab, drink) : undefined
+  const availNote = pickedHere
+    ? availabilityHint(pickedHere, drink!)
+    : tabCategory?.availability && availabilityHint(tabCategory.availability, tabCategory.name)
 
   const pickDrink = (cat: string, name: string) => {
     const s = availableSizes(findItem(menu, cat, name)!)
@@ -315,11 +324,16 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
                   <span className="drink-foot">
                     <span className="muted num">{availableSizes(it).map((s) => peso(it[s]!)).join(' / ')}</span>
                     {isTrending(menu, tab, it.name) && <span className="tag">{menu.trending!.source}</span>}
+                    {(() => {
+                      const a = availability(menu, tab, it.name)
+                      return a && <span className="tag tag-soft">{AVAILABILITY_TAG[a]}</span>
+                    })()}
                   </span>
                 </button>
               )
             })}
         </div>
+        {availNote && <p className="hint">{availNote}</p>}
       </section>
 
       <section className="card-box field">

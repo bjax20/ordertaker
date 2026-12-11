@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getStore } from '../stores'
 import {
   allowedIce,
+  availability,
   availableSizes,
   cashierRows,
   findItem,
@@ -31,6 +32,15 @@ describe('menu rules', () => {
     expect(availableSizes(findItem(menu, 'Fruit Tea', 'Lemon Dunk')!)).toEqual(['LRG'])
     expect(availableSizes(findItem(menu, 'Juice', 'Lemon w/ Yakult')!)).toEqual(['REG'])
     expect(availableSizes(findItem(menu, 'Milk Tea', 'Pearl Milk Tea')!)).toEqual(['REG', 'LRG'])
+  })
+
+  it('flags promo and branch-only drinks, by drink or by whole category', () => {
+    expect(availability(menu, 'Coffee', 'Mocha Coffee')).toBe('some-branches')
+    expect(availability(menu, 'Matcha Cream', 'Matcha Cream Milk Tea')).toBe('promo')
+    expect(availability(menu, 'Slush', 'Matcha Cream Passion Fruit Slush')).toBe('promo')
+    expect(availability(menu, 'Fruit Tea', 'Orange Mountain Tea')).toBe('some-branches')
+    expect(availability(menu, 'Slush', 'Taro Slush')).toBeUndefined()
+    expect(availability(menu, 'Milk Tea', 'Pearl Milk Tea')).toBeUndefined()
   })
 
   it('blocks Warm and Hot for Slush only', () => {

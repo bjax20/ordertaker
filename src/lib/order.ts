@@ -1,9 +1,27 @@
-import type { MenuItem, OrderLine, SizeCode, StoreMenu, TrendingOrder } from './types'
+import type { Availability, MenuItem, OrderLine, SizeCode, StoreMenu, TrendingOrder } from './types'
 
 export const MAX_TOPPINGS = 3
 
 export function findItem(menu: StoreMenu, category: string, drink: string): MenuItem | undefined {
   return menu.categories.find((c) => c.name === category)?.items.find((i) => i.name === drink)
+}
+
+/** Whether a drink might not be there: its own flag, else its category's. */
+export function availability(menu: StoreMenu, category: string, drink: string): Availability | undefined {
+  const cat = menu.categories.find((c) => c.name === category)
+  return cat?.items.find((i) => i.name === drink)?.availability ?? cat?.availability
+}
+
+export const AVAILABILITY_TAG: Record<Availability, string> = {
+  promo: 'Promo',
+  'some-branches': 'Some branches',
+}
+
+/** One line warning that the drink (or a whole category, if no drink) may not be on hand. */
+export function availabilityHint(a: Availability, what: string): string {
+  return a === 'promo'
+    ? `${what} is a promo and may have ended. Check the menu board first.`
+    : `Not every branch has ${what}. Check the menu board first.`
 }
 
 export function availableSizes(item: MenuItem): SizeCode[] {

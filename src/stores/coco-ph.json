@@ -15,6 +15,7 @@
     "Every drink can be customized with a sugar level and an ice level.",
     "rules: per-category restrictions. Add more here when a cashier says 'can't do that'.",
     "pearl: true means the drink comes with black pearls, which can be swapped for white pearls at no charge.",
+    "availability: \"promo\" (may have ended) or \"some-branches\" (not every branch makes it). Set on a category to cover all its drinks, or on one drink.",
     "trending: every order recommended in TikTok posts (23 posts reviewed, Dec 2026), most recommended first. videos = how many posts recommended it. Each preset uses the most common choices across those posts; ties go to the post with known engagement; sugar/ice a post didn't mention default to Normal."
   ],
   "rules": [
@@ -51,6 +52,7 @@
     },
     {
       "name": "Matcha Cream",
+      "availability": "promo",
       "items": [
         { "name": "Matcha Cream Matcha Latte", "REG": 145, "LRG": 155 },
         { "name": "Matcha Cream Milk Tea", "REG": 140, "LRG": 150 },
@@ -65,9 +67,9 @@
         { "name": "Passion Fruit Mountain Tea", "REG": 100, "LRG": 110 },
         { "name": "Lemon Black Tea", "REG": 90, "LRG": 100 },
         { "name": "Lemon Dunk", "REG": null, "LRG": 110 },
-        { "name": "Grapefruit Mountain Tea", "REG": null, "LRG": 110 },
-        { "name": "Orange Mountain Tea", "REG": null, "LRG": 110 },
-        { "name": "Grapefruit & Orange Tea", "REG": null, "LRG": 110 }
+        { "name": "Grapefruit Mountain Tea", "REG": null, "LRG": 110, "availability": "some-branches" },
+        { "name": "Orange Mountain Tea", "REG": null, "LRG": 110, "availability": "some-branches" },
+        { "name": "Grapefruit & Orange Tea", "REG": null, "LRG": 110, "availability": "some-branches" }
       ]
     },
     {
@@ -96,7 +98,7 @@
         { "name": "Lemon w/ Yakult Slush", "REG": 105, "LRG": 120 },
         { "name": "Matcha Slush w/ Salty Cream", "REG": 120, "LRG": 130 },
         { "name": "Taro Slush", "REG": 120, "LRG": 130 },
-        { "name": "Matcha Cream Passion Fruit Slush", "REG": 160, "LRG": 170 }
+        { "name": "Matcha Cream Passion Fruit Slush", "REG": 160, "LRG": 170, "availability": "promo" }
       ]
     },
     {
@@ -109,6 +111,7 @@
     },
     {
       "name": "Coffee",
+      "availability": "some-branches",
       "items": [
         { "name": "CoCo Coffee", "REG": 100, "LRG": 110 },
         { "name": "CoCo Coffee w/ Pearl", "REG": 110, "LRG": 120, "pearl": true },

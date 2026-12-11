@@ -50,13 +50,24 @@
       ]
     },
     {
+      "name": "Matcha Cream",
+      "items": [
+        { "name": "Matcha Cream Matcha Latte", "REG": 145, "LRG": 155 },
+        { "name": "Matcha Cream Milk Tea", "REG": 140, "LRG": 150 },
+        { "name": "Matcha Cream Jasmine Milk Tea", "REG": 140, "LRG": 150 }
+      ]
+    },
+    {
       "name": "Fruit Tea",
       "items": [
         { "name": "Passion Fruit Tea Burst", "REG": 110, "LRG": 120 },
         { "name": "Passion Fruit Green Tea", "REG": 100, "LRG": 110 },
         { "name": "Passion Fruit Mountain Tea", "REG": 100, "LRG": 110 },
         { "name": "Lemon Black Tea", "REG": 90, "LRG": 100 },
-        { "name": "Lemon Dunk", "REG": null, "LRG": 110 }
+        { "name": "Lemon Dunk", "REG": null, "LRG": 110 },
+        { "name": "Grapefruit Mountain Tea", "REG": null, "LRG": 110 },
+        { "name": "Orange Mountain Tea", "REG": null, "LRG": 110 },
+        { "name": "Grapefruit & Orange Tea", "REG": null, "LRG": 110 }
       ]
     },
     {
@@ -84,7 +95,8 @@
         { "name": "Passion Fruit Slush", "REG": 110, "LRG": 125 },
         { "name": "Lemon w/ Yakult Slush", "REG": 105, "LRG": 120 },
         { "name": "Matcha Slush w/ Salty Cream", "REG": 120, "LRG": 130 },
-        { "name": "Taro Slush", "REG": 120, "LRG": 130 }
+        { "name": "Taro Slush", "REG": 120, "LRG": 130 },
+        { "name": "Matcha Cream Passion Fruit Slush", "REG": 160, "LRG": 170 }
       ]
     },
     {
@@ -93,6 +105,18 @@
         { "name": "CoCo Chocolate", "REG": 110, "LRG": 120 },
         { "name": "Chocolate w/ Pearl", "REG": 115, "LRG": 125, "pearl": true },
         { "name": "Chocolate w/ Pudding & Pearl", "REG": 120, "LRG": 130, "pearl": true }
+      ]
+    },
+    {
+      "name": "Coffee",
+      "items": [
+        { "name": "CoCo Coffee", "REG": 100, "LRG": 110 },
+        { "name": "CoCo Coffee w/ Pearl", "REG": 110, "LRG": 120, "pearl": true },
+        { "name": "Salty Cream Coffee", "REG": 110, "LRG": 120 },
+        { "name": "Matcha Coffee", "REG": 120, "LRG": 130 },
+        { "name": "Matcha Coffee w/ Pearl", "REG": 125, "LRG": 135, "pearl": true },
+        { "name": "Mocha Coffee", "REG": 120, "LRG": 130 },
+        { "name": "Mocha Coffee w/ Pearl", "REG": 125, "LRG": 135, "pearl": true }
       ]
     }
   ],

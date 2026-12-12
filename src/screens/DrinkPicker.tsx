@@ -19,13 +19,13 @@ import {
   trendingPrice,
   trendTier,
 } from '../lib/order'
-import type { OrderLine, SizeCode, StoreMenu, TrendingOrder } from '../lib/types'
+import type { SizeCode, TeaLine, TeaMenu, TrendingOrder } from '../lib/types'
 
 interface Props {
-  menu: StoreMenu
-  editing?: OrderLine
+  menu: TeaMenu
+  editing?: TeaLine
   /** One line when editing; when adding, one line per copy (each its own drink, so each can be edited or removed alone). */
-  onSave: (lines: OrderLine[]) => void
+  onSave: (lines: TeaLine[]) => void
   onCancel: () => void
 }
 
@@ -166,7 +166,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
 
   const submit = () => {
     if (!ready) return showMissing()
-    const line = (id: string): OrderLine => ({
+    const line = (id: string): TeaLine => ({
       id,
       person: person.trim(),
       category,
@@ -180,7 +180,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
     onSave(editing ? [line(editing.id)] : Array.from({ length: qty }, () => line(newId())))
   }
 
-  const unitPrice = item && size ? linePrice(menu, { category, drink: drink!, size, toppings } as OrderLine) : null
+  const unitPrice = item && size ? linePrice(menu, { category, drink: drink!, size, toppings } as TeaLine) : null
   const price = unitPrice === null ? null : unitPrice * (editing ? 1 : qty)
 
 

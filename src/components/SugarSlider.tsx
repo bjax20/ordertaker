@@ -3,6 +3,8 @@ import { useRef, type CSSProperties } from 'react'
 interface Level {
   name: string
   percent: number
+  /** Big text on the stop; defaults to the percent. */
+  label?: string
 }
 
 interface Props {
@@ -66,7 +68,7 @@ export function SugarSlider({ levels, value, onChange, labelledBy }: Props) {
             className={l.percent === value ? 'on' : ''}
             onClick={() => onChange(l.percent)}
           >
-            <span>{l.percent}%</span>
+            <span>{l.label ?? `${l.percent}%`}</span>
             <small>{l.name}</small>
           </button>
         ))}

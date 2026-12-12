@@ -1,0 +1,784 @@
+{
+  "style": "coffee",
+  "id": "starbucks-ph",
+  "name": "Starbucks",
+  "description": "coffee, tea and frappuccinos.",
+  "icon": "coffee",
+  "country": "PH",
+  "currency": "PHP",
+  "notes": [
+    "Starbucks PH does not publish a price list. Names and Tall/Grande/Venti prices are from the Out of Town Blog 2026 price guide (published Jan 28, 2026), which averages in-store and delivery prices. The till is the source of truth.",
+    "temps and base (what a drink is made with) are best judgment, not from the guide. When a cashier says a drink doesn't come hot or iced, fix it here.",
+    "Extras have no prices: they vary and most cost extra (non-fat milk and condiments are free).",
+    "picks: go-to orders from 4 r/TanongLang, r/CasualPH and r/PHFoodPorn threads on ordering at Starbucks (read Dec 2026). posts = how many comments named the drink. Standard recipe; size is the one the posts name most, Grande if none; an extra is kept only when most posts naming the drink asked for it. Barista Drink and Brown Sugar Shaken Espresso were named too but are not on the 2026 menu.",
+    "noCoffee: drinks made without coffee or espresso (cream Frappuccinos except matcha, chocolate drinks), so parents can spot kid-friendly ones. Chocolate still has a little caffeine; matcha, chai, tea and Refreshers do have caffeine, so they aren't tagged."
+  ],
+  "sizes": [
+    {
+      "code": "TALL",
+      "name": "Tall",
+      "hint": "small · 12 oz"
+    },
+    {
+      "code": "GRANDE",
+      "name": "Grande",
+      "hint": "medium · 16 oz"
+    },
+    {
+      "code": "VENTI",
+      "name": "Venti",
+      "hint": "large · 20–24 oz"
+    }
+  ],
+  "categories": [
+    {
+      "name": "Coffee",
+      "temps": [
+        "Hot",
+        "Iced"
+      ],
+      "base": [
+        "milk",
+        "espresso",
+        "sweet"
+      ],
+      "items": [
+        {
+          "name": "Brewed Coffee of the Day",
+          "prices": {
+            "TALL": 125,
+            "GRANDE": 140,
+            "VENTI": 155
+          },
+          "temps": [
+            "Hot"
+          ],
+          "base": []
+        },
+        {
+          "name": "Caffè Americano",
+          "prices": {
+            "TALL": 155,
+            "GRANDE": 170,
+            "VENTI": 185
+          },
+          "base": [
+            "espresso"
+          ],
+          "say": "kah-FAY uh-mer-ih-KAH-noh"
+        },
+        {
+          "name": "Caffè Latte",
+          "prices": {
+            "TALL": 160,
+            "GRANDE": 175,
+            "VENTI": 190
+          },
+          "base": [
+            "milk",
+            "espresso"
+          ],
+          "say": "kah-FAY LAH-tay"
+        },
+        {
+          "name": "Cappuccino",
+          "prices": {
+            "TALL": 160,
+            "GRANDE": 175,
+            "VENTI": 190
+          },
+          "temps": [
+            "Hot"
+          ],
+          "base": [
+            "milk",
+            "espresso"
+          ],
+          "say": "kap-uh-CHEE-noh"
+        },
+        {
+          "name": "Caffè Mocha",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          },
+          "base": [
+            "milk",
+            "espresso",
+            "sweet",
+            "whip"
+          ],
+          "say": "kah-FAY MOH-kah"
+        },
+        {
+          "name": "Caramel Macchiato",
+          "prices": {
+            "TALL": 185,
+            "GRANDE": 200,
+            "VENTI": 215
+          },
+          "say": "mak-ee-AH-toh"
+        },
+        {
+          "name": "White Chocolate Mocha",
+          "prices": {
+            "TALL": 185,
+            "GRANDE": 200,
+            "VENTI": 215
+          },
+          "base": [
+            "milk",
+            "espresso",
+            "sweet",
+            "whip"
+          ]
+        },
+        {
+          "name": "Cold Foam Iced Espresso",
+          "prices": {
+            "TALL": 185,
+            "GRANDE": 200,
+            "VENTI": 215
+          },
+          "temps": [
+            "Iced"
+          ],
+          "base": [
+            "espresso",
+            "sweet"
+          ]
+        },
+        {
+          "name": "Salted Caramel Soymilk Iced Shaken Espresso",
+          "prices": {
+            "TALL": 195,
+            "GRANDE": 210,
+            "VENTI": 225
+          },
+          "temps": [
+            "Iced"
+          ]
+        },
+        {
+          "name": "Cold Brew",
+          "prices": {
+            "TALL": 170,
+            "GRANDE": 185,
+            "VENTI": 200
+          },
+          "temps": [
+            "Iced"
+          ],
+          "base": []
+        },
+        {
+          "name": "Salted Caramel Cold Brew",
+          "prices": {
+            "TALL": 190,
+            "GRANDE": 205,
+            "VENTI": 220
+          },
+          "temps": [
+            "Iced"
+          ],
+          "base": [
+            "sweet"
+          ]
+        },
+        {
+          "name": "Vanilla Sweet Cream Cold Brew",
+          "prices": {
+            "TALL": 190,
+            "GRANDE": 205,
+            "VENTI": 220
+          },
+          "temps": [
+            "Iced"
+          ],
+          "base": [
+            "sweet"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tea & Matcha",
+      "temps": [
+        "Iced"
+      ],
+      "base": [
+        "sweet"
+      ],
+      "items": [
+        {
+          "name": "Shaken Iced Hibiscus Tea with Pomegranate Pearls",
+          "prices": {
+            "TALL": 160,
+            "GRANDE": 175,
+            "VENTI": 190
+          }
+        },
+        {
+          "name": "Shaken Iced Black Tea with Ruby Grapefruit & Honey",
+          "prices": {
+            "TALL": 160,
+            "GRANDE": 175,
+            "VENTI": 190
+          }
+        },
+        {
+          "name": "Shaken Iced Tea",
+          "prices": {
+            "TALL": 145,
+            "GRANDE": 160,
+            "VENTI": 175
+          }
+        },
+        {
+          "name": "Full-Leaf Brewed Tea",
+          "prices": {
+            "TALL": 140,
+            "GRANDE": 140,
+            "VENTI": 155
+          },
+          "temps": [
+            "Hot"
+          ],
+          "base": [
+            "tea"
+          ],
+          "variants": [
+            "Hibiscus",
+            "Chamomile",
+            "Mint",
+            "Youthberry"
+          ]
+        },
+        {
+          "name": "Pure Matcha Latte",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          },
+          "temps": [
+            "Hot",
+            "Iced"
+          ],
+          "base": [
+            "milk",
+            "sweet"
+          ],
+          "say": "MAH-chah"
+        },
+        {
+          "name": "Pure Matcha & Espresso Fusion",
+          "prices": {
+            "TALL": 185,
+            "GRANDE": 200,
+            "VENTI": 215
+          },
+          "base": [
+            "milk",
+            "espresso",
+            "sweet"
+          ]
+        },
+        {
+          "name": "Chai Tea Latte",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          },
+          "temps": [
+            "Hot",
+            "Iced"
+          ],
+          "base": [
+            "milk",
+            "sweet"
+          ],
+          "say": "chai, rhymes with 'pie'"
+        }
+      ]
+    },
+    {
+      "name": "Refreshers",
+      "temps": [
+        "Iced"
+      ],
+      "base": [
+        "sweet"
+      ],
+      "items": [
+        {
+          "name": "Strawberry Açaí with Lemonade",
+          "prices": {
+            "TALL": 180,
+            "GRANDE": 195,
+            "VENTI": 210
+          },
+          "say": "ah-sah-EE"
+        },
+        {
+          "name": "Pink Drink with Strawberry Açaí",
+          "prices": {
+            "TALL": 180,
+            "GRANDE": 195,
+            "VENTI": 210
+          },
+          "say": "ah-sah-EE"
+        },
+        {
+          "name": "Mango Dragonfruit with Lemonade",
+          "prices": {
+            "TALL": 180,
+            "GRANDE": 195,
+            "VENTI": 210
+          }
+        },
+        {
+          "name": "Dragon Drink with Mango Dragonfruit",
+          "prices": {
+            "TALL": 180,
+            "GRANDE": 195,
+            "VENTI": 210
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coffee Frappuccino",
+      "temps": [
+        "Blended"
+      ],
+      "base": [
+        "milk",
+        "espresso",
+        "sweet",
+        "whip"
+      ],
+      "items": [
+        {
+          "name": "Java Chip Frappuccino",
+          "prices": {
+            "TALL": 195,
+            "GRANDE": 210,
+            "VENTI": 225
+          },
+          "say": "frap-uh-CHEE-noh"
+        },
+        {
+          "name": "Dark Mocha Frappuccino",
+          "prices": {
+            "TALL": 195,
+            "GRANDE": 210,
+            "VENTI": 225
+          }
+        },
+        {
+          "name": "Caramel Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "Mocha Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "White Mocha Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "Coffee Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "Espresso Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "Coffee Jelly Frappuccino",
+          "prices": {
+            "TALL": 190,
+            "GRANDE": 205,
+            "VENTI": 220
+          }
+        },
+        {
+          "name": "Caramel Coffee Jelly Frappuccino",
+          "prices": {
+            "TALL": 200,
+            "GRANDE": 215,
+            "VENTI": 230
+          }
+        },
+        {
+          "name": "Triple Mocha Frappuccino",
+          "prices": {
+            "TALL": 195,
+            "GRANDE": 210,
+            "VENTI": 225
+          }
+        },
+        {
+          "name": "Dark Caramel Frappuccino",
+          "prices": {
+            "TALL": 195,
+            "GRANDE": 210,
+            "VENTI": 225
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cream Frappuccino",
+      "temps": [
+        "Blended"
+      ],
+      "base": [
+        "milk",
+        "sweet",
+        "whip"
+      ],
+      "items": [
+        {
+          "name": "Chocolate Chip Cream Frappuccino",
+          "prices": {
+            "TALL": 190,
+            "GRANDE": 205,
+            "VENTI": 220
+          }
+        },
+        {
+          "name": "Strawberries & Cream Frappuccino",
+          "prices": {
+            "TALL": 190,
+            "GRANDE": 205,
+            "VENTI": 220
+          }
+        },
+        {
+          "name": "Pure Matcha Cream Frappuccino",
+          "prices": {
+            "TALL": 195,
+            "GRANDE": 210,
+            "VENTI": 225
+          },
+          "noCoffee": false
+        },
+        {
+          "name": "Vanilla Cream Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "Caramel Cream Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "Chocolate Cream Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        },
+        {
+          "name": "White Chocolate Cream Frappuccino",
+          "prices": {
+            "TALL": 175,
+            "GRANDE": 190,
+            "VENTI": 205
+          }
+        }
+      ],
+      "noCoffee": true
+    },
+    {
+      "name": "Chocolate",
+      "temps": [
+        "Hot",
+        "Iced"
+      ],
+      "base": [
+        "milk",
+        "sweet",
+        "whip"
+      ],
+      "items": [
+        {
+          "name": "Signature Chocolate",
+          "prices": {
+            "TALL": 170,
+            "GRANDE": 185,
+            "VENTI": 200
+          }
+        },
+        {
+          "name": "Classic Chocolate",
+          "prices": {
+            "TALL": 145,
+            "GRANDE": 160,
+            "VENTI": 175
+          }
+        },
+        {
+          "name": "White Chocolate",
+          "prices": {
+            "TALL": 165,
+            "GRANDE": 180,
+            "VENTI": 195
+          }
+        },
+        {
+          "name": "Chocolate Milk",
+          "prices": {
+            "TALL": 145,
+            "GRANDE": 160,
+            "VENTI": 175
+          }
+        }
+      ],
+      "noCoffee": true
+    }
+  ],
+  "extras": [
+    {
+      "name": "Coffee",
+      "options": [
+        "Decaf",
+        "Single shot",
+        "Extra shot"
+      ],
+      "needs": "espresso"
+    },
+    {
+      "name": "Sweetness",
+      "options": [
+        "Less sweet",
+        "No syrup",
+        "Extra sweet"
+      ],
+      "needs": "sweet"
+    },
+    {
+      "name": "Add syrup",
+      "options": [
+        "Vanilla syrup",
+        "Caramel syrup",
+        "Hazelnut syrup",
+        "White mocha sauce"
+      ],
+      "multi": true
+    },
+    {
+      "name": "Milk",
+      "options": [
+        "Non-fat milk",
+        "Soy milk",
+        "Oat milk",
+        "Almond milk",
+        "Breve (half & half)"
+      ],
+      "needs": "milk"
+    },
+    {
+      "name": "Add-ins",
+      "options": [
+        "Java chips"
+      ],
+      "temps": [
+        "Blended"
+      ]
+    },
+    {
+      "name": "Ice",
+      "options": [
+        "Light ice",
+        "Extra ice",
+        "No ice"
+      ],
+      "temps": [
+        "Iced"
+      ]
+    },
+    {
+      "name": "Heat",
+      "options": [
+        "Warm, not too hot",
+        "Extra hot"
+      ],
+      "temps": [
+        "Hot"
+      ]
+    },
+    {
+      "name": "Whipped cream",
+      "options": [
+        "No whip",
+        "Extra whip"
+      ],
+      "needs": "whip"
+    },
+    {
+      "name": "On the side",
+      "options": [
+        "Honey on the side"
+      ],
+      "needs": "tea"
+    }
+  ],
+  "picks": {
+    "source": "Reddit",
+    "posts": 4,
+    "orders": [
+      {
+        "category": "Cream Frappuccino",
+        "drink": "Chocolate Chip Cream Frappuccino",
+        "temp": "Blended",
+        "size": "VENTI",
+        "extras": [],
+        "posts": 9
+      },
+      {
+        "category": "Tea & Matcha",
+        "drink": "Shaken Iced Hibiscus Tea with Pomegranate Pearls",
+        "temp": "Iced",
+        "size": "VENTI",
+        "extras": [],
+        "posts": 6
+      },
+      {
+        "category": "Coffee Frappuccino",
+        "drink": "Java Chip Frappuccino",
+        "temp": "Blended",
+        "size": "GRANDE",
+        "extras": [],
+        "posts": 6
+      },
+      {
+        "category": "Coffee",
+        "drink": "White Chocolate Mocha",
+        "temp": "Iced",
+        "size": "GRANDE",
+        "extras": [],
+        "posts": 5
+      },
+      {
+        "category": "Tea & Matcha",
+        "drink": "Pure Matcha Latte",
+        "temp": "Iced",
+        "size": "GRANDE",
+        "extras": [
+          "Breve (half & half)"
+        ],
+        "posts": 5
+      },
+      {
+        "category": "Cream Frappuccino",
+        "drink": "Vanilla Cream Frappuccino",
+        "temp": "Blended",
+        "size": "TALL",
+        "extras": [],
+        "posts": 5
+      },
+      {
+        "category": "Tea & Matcha",
+        "drink": "Shaken Iced Black Tea with Ruby Grapefruit & Honey",
+        "temp": "Iced",
+        "size": "VENTI",
+        "extras": [],
+        "posts": 3
+      },
+      {
+        "category": "Coffee",
+        "drink": "Vanilla Sweet Cream Cold Brew",
+        "temp": "Iced",
+        "size": "GRANDE",
+        "extras": [],
+        "posts": 3
+      },
+      {
+        "category": "Coffee Frappuccino",
+        "drink": "Dark Mocha Frappuccino",
+        "temp": "Blended",
+        "size": "GRANDE",
+        "extras": [],
+        "posts": 2
+      },
+      {
+        "category": "Tea & Matcha",
+        "drink": "Chai Tea Latte",
+        "temp": "Hot",
+        "size": "GRANDE",
+        "extras": [],
+        "posts": 2
+      },
+      {
+        "category": "Coffee",
+        "drink": "Caramel Macchiato",
+        "temp": "Iced",
+        "size": "GRANDE",
+        "extras": [],
+        "posts": 2
+      },
+      {
+        "category": "Cream Frappuccino",
+        "drink": "Vanilla Cream Frappuccino",
+        "temp": "Blended",
+        "size": "GRANDE",
+        "extras": [
+          "Java chips"
+        ],
+        "posts": 2
+      },
+      {
+        "category": "Cream Frappuccino",
+        "drink": "Strawberries & Cream Frappuccino",
+        "temp": "Blended",
+        "size": "GRANDE",
+        "extras": [],
+        "posts": 2
+      }
+    ]
+  },
+  "tips": [
+    "you don't need extras like “1 pump”. ordering straight from the menu is normal.",
+    "say “large” if you forget the size names. tall is the smallest, venti the biggest.",
+    "they'll ask “for here or to go?” it just means dine in or take out.",
+    "they'll ask a name for the cup. then you pay: cash, card or e-wallet.",
+    "wait at the pickup counter on the side until they call your name. sugar, tissue and free water are there too.",
+    "keep your receipt: some branches print the restroom code on it.",
+    "done? bring your cups and tray to the trash station.",
+    "not how you like it? tell the barista. they'll fix or remake it."
+  ]
+}

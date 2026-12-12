@@ -4,7 +4,7 @@ import { useId } from 'react'
  * Generic picture of what a shop sells, used instead of the shop's real logo (which we can't use).
  * Add a new kind here when a shop sells something else, e.g. coffee or juice.
  */
-export type StoreIconKind = 'milk-tea'
+export type StoreIconKind = 'milk-tea' | 'coffee'
 
 /** Sealed milk tea cup: straw poked through the film top, a milk swirl in the tea, pearls at the bottom. */
 export function MilkTea({ size = 34 }: { size?: number }) {
@@ -36,11 +36,31 @@ export function MilkTea({ size = 34 }: { size?: number }) {
   )
 }
 
+/** Plain takeaway coffee cup: lid, sleeve, no logo. */
+export function Coffee({ size = 34 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+      <path d="M13 15h22l-2.6 27.5a3 3 0 0 1-3 2.5H18.6a3 3 0 0 1-3-2.5z" fill="#fff" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M14.4 24h19.2l-1.2 12H15.6z" fill="var(--accent)" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M11 15h26" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M14 15l1.5-5h17l1.5 5" fill="#fff" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M20 10V7.5h8V10" fill="none" stroke="var(--ink)" strokeWidth="2.4" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function StoreIcon({ kind, name }: { kind?: StoreIconKind; name: string }) {
   if (kind === 'milk-tea') {
     return (
       <span className="shop-logo pic">
         <MilkTea />
+      </span>
+    )
+  }
+  if (kind === 'coffee') {
+    return (
+      <span className="shop-logo pic">
+        <Coffee />
       </span>
     )
   }

@@ -1,14 +1,25 @@
-import type { Availability, MenuItem, OrderLine, SizeCode, StoreMenu, TrendingOrder } from './types'
+import { coffeePrice, coffeeTitle, sortExtras } from './coffee'
+import type { Availability, CoffeeLine, CoffeeMenu, MenuItem, OrderLine, SizeCode, StoreMenu, TeaLine, TeaMenu, TrendingOrder } from './types'
+
+export function isCoffeeMenu(menu: StoreMenu): menu is CoffeeMenu {
+  return menu.style === 'coffee'
+}
+
+export function isCoffeeLine(line: OrderLine): line is CoffeeLine {
+  return line.kind === 'coffee'
+}
 
 export const MAX_TOPPINGS = 3
 
-export function findItem(menu: StoreMenu, category: string, drink: string): MenuItem | undefined {
+export function findItem(menu: TeaMenu, category: string, drink: string): MenuItem | undefined {
   return menu.categories.find((c) => c.name === category)?.items.find((i) => i.name === drink)
 }
 
 /** Whether a drink might not be there: its own flag, else its category's. */
 export function availability(menu: StoreMenu, category: string, drink: string): Availability | undefined {
-  const cat = menu.categories.find((c) => c.name === category)
+  const cats: { name: string; availability?: Availability; items: { name: string; availability?: Availability }[] }[] =
+    menu.categories
+  const cat = cats.find((c) => c.name === category)
   return cat?.items.find((i) => i.name === drink)?.availability ?? cat?.availability
 }
 
@@ -28,14 +39,20 @@ export function availableSizes(item: MenuItem): SizeCode[] {
   return (['REG', 'LRG'] as const).filter((s) => item[s] !== null)
 }
 
-export function allowedIce(menu: StoreMenu, category: string): string[] {
+export function allowedIce(menu: TeaMenu, category: string): string[] {
   const blocked = new Set(
     menu.rules.filter((r) => r.category === category).flatMap((r) => r.disallowIce ?? []),
   )
   return menu.ice_levels.filter((i) => !blocked.has(i))
 }
 
+/** Price of one drink. A line from another kind of shop (an old saved order) counts as 0. */
 export function linePrice(menu: StoreMenu, line: OrderLine): number {
+  if (isCoffeeLine(line)) return isCoffeeMenu(menu) ? coffeePrice(menu, line) : 0
+  return isCoffeeMenu(menu) ? 0 : teaLinePrice(menu, line)
+}
+
+function teaLinePrice(menu: TeaMenu, line: TeaLine): number {
   const base = findItem(menu, line.category, line.drink)?.[line.size] ?? 0
   const extras = line.toppings.reduce(
     (sum, t) => sum + (menu.toppings.find((x) => x.name === t)?.price ?? 0),
@@ -59,13 +76,13 @@ export function iceLabel(ice: string): string {
 export const WHITE_PEARL_SWAP = 'White pearl instead of black'
 
 /** Whether a drink is one of the store's trending orders. */
-export function isTrending(menu: StoreMenu, category: string, drink: string): boolean {
+export function isTrending(menu: TeaMenu, category: string, drink: string): boolean {
   return menu.trending?.orders.some((o) => o.category === category && o.drink === drink) ?? false
 }
 
 /** Price of a trending order, priced exactly like a real line. */
-export function trendingPrice(menu: StoreMenu, t: TrendingOrder): number {
-  return linePrice(menu, { ...t, id: '', person: '' })
+export function trendingPrice(menu: TeaMenu, t: TrendingOrder): number {
+  return teaLinePrice(menu, { ...t, id: '', person: '' })
 }
 
 export type TrendTier = 'Viral' | 'Popular' | 'Hidden gem'
@@ -89,7 +106,7 @@ export interface CardRow {
 }
 
 /** Merge identical drinks (same drink, size, sugar, ice, pearls, toppings) into one row with a quantity. */
-export function cashierRows(lines: OrderLine[]): CardRow[] {
+export function cashierRows(lines: TeaLine[]): CardRow[] {
   const rows = new Map<string, CardRow>()
   for (const l of lines) {
     const toppings = [...l.toppings].sort()
@@ -128,7 +145,15 @@ export function splitBillText(menu: StoreMenu, lines: OrderLine[]): string {
   const bills = splitBill(menu, lines)
   const grand = bills.reduce((s, b) => s + b.total, 0)
   const body = bills.map((b) => {
-    const drinks = b.lines.map((l) => `${l.drink} (${l.size === 'LRG' ? 'L' : 'R'})`).join(', ')
+    const drinks = b.lines
+      .map((l) =>
+        isCoffeeLine(l)
+          ? isCoffeeMenu(menu)
+            ? coffeeTitle(menu, l)
+            : l.drink
+          : `${l.drink} (${l.size === 'LRG' ? 'L' : 'R'})`,
+      )
+      .join(', ')
     return `${b.person}: ${peso(b.total)} — ${drinks}`
   })
   return [
@@ -137,4 +162,18 @@ export function splitBillText(menu: StoreMenu, lines: OrderLine[]): string {
     `Total: ${peso(grand)}`,
     'Prices may vary by branch.',
   ].join('\n')
+}
+
+/** One drink in two lines of text for the receipt: what it is, then how it's made. */
+export function lineSummary(menu: StoreMenu, l: OrderLine): { title: string; details: string } {
+  if (isCoffeeLine(l)) {
+    if (!isCoffeeMenu(menu)) return { title: l.drink, details: '' }
+    return { title: coffeeTitle(menu, l), details: sortExtras(menu, l.extras).join(' · ') }
+  }
+  if (isCoffeeMenu(menu)) return { title: l.drink, details: '' }
+  const details = [sugarLabel(l.sugar), iceLabel(l.ice)]
+  if (l.whitePearl) details.push('White pearl')
+  let text = details.join(' · ')
+  if (l.toppings.length > 0) text += ` · + ${l.toppings.join(', ')}`
+  return { title: `${menu.sizes[l.size]} ${l.drink}`, details: text }
 }

@@ -3,7 +3,7 @@ import { Icon } from './Icon'
 
 /**
  * The launch video, light: just a card until someone taps. The <video> isn't in the page
- * before that, so nothing of the 1.7 MB file downloads. (.mp4 and .jpg aren't in the PWA precache
+ * before that, so nothing of the 1.8 MB file downloads. (.mp4 and .jpg aren't in the PWA precache
  * globs, so the offline install doesn't grow either.)
  */
 export function LaunchVideo() {
@@ -35,7 +35,7 @@ export function LaunchVideo() {
       </span>
       <span className="shop-text">
         <strong>watch the launch</strong>
-        <span>49 seconds · see how it works</span>
+        <span>59 seconds · see how it works</span>
       </span>
     </button>
   )

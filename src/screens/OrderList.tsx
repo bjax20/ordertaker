@@ -1,7 +1,7 @@
 import { ConfirmButton } from '../components/ConfirmButton'
 import { Icon } from '../components/Icon'
-import { iceLabel, linePrice, peso, splitBill, sugarLabel } from '../lib/order'
-import type { OrderLine, StoreMenu } from '../lib/types'
+import { isCoffeeMenu, linePrice, lineSummary, peso, splitBill } from '../lib/order'
+import type { Dining, OrderLine, StoreMenu } from '../lib/types'
 
 interface Props {
   menu: StoreMenu
@@ -17,6 +17,9 @@ interface Props {
   onLock: () => void
   onCancel: () => void
   onHome: () => void
+  /** For here or to go; only coffee shops ask. */
+  dining?: Dining
+  onDining: (d: Dining) => void
 }
 
 /** A little empty-ish cup with a "+" badge; its tea fills up while the button is pressed. */
@@ -66,7 +69,8 @@ const stamp = new Intl.DateTimeFormat('en-PH', {
 })
 
 export function OrderList(props: Props) {
-  const { menu, lines, createdAt, printedIds, onPrinted, onAdd, onEdit, onDelete, onLock, onCancel, onHome } = props
+  const { menu, lines, createdAt, printedIds, onPrinted, onAdd, onEdit, onDelete, onLock, onCancel, onHome, dining, onDining } = props
+  const coffee = isCoffeeMenu(menu)
   const bills = splitBill(menu, lines)
   const total = bills.reduce((s, b) => s + b.total, 0)
   const empty = lines.length === 0
@@ -105,7 +109,9 @@ export function OrderList(props: Props) {
                 <span>{b.person}</span>
                 <span className="mono">{peso(b.total)}</span>
               </h2>
-              {b.lines.map((l) => (
+              {b.lines.map((l) => {
+                const { title, details } = lineSummary(menu, l)
+                return (
                 <div
                   key={l.id}
                   className={`r-line-wrap ${printedIds.includes(l.id) ? 'printed' : ''}`}
@@ -113,14 +119,8 @@ export function OrderList(props: Props) {
                 >
                   <div className="r-line">
                     <button className="r-line-body" onClick={() => onEdit(l)} aria-label={`Edit ${l.person}'s ${l.drink}`}>
-                      <strong>
-                        {menu.sizes[l.size]} {l.drink}
-                      </strong>
-                      <span>
-                        {sugarLabel(l.sugar)} · {iceLabel(l.ice)}
-                        {l.whitePearl && ' · White pearl'}
-                        {l.toppings.length > 0 && ` · + ${l.toppings.join(', ')}`}
-                      </span>
+                      <strong>{title}</strong>
+                      <span>{details || (coffee ? 'As it comes' : '')}</span>
                     </button>
                     <span className="r-price mono">{peso(linePrice(menu, l))}</span>
                     <button className="r-remove" aria-label={`Remove ${l.person}'s ${l.drink}`} onClick={() => onDelete(l.id)}>
@@ -128,7 +128,8 @@ export function OrderList(props: Props) {
                     </button>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </section>
           ))}
 
@@ -148,9 +149,48 @@ export function OrderList(props: Props) {
             </span>
             <strong className="mono">{peso(total)}</strong>
           </div>
-          <p className="r-fine">Prices may vary by branch.</p>
+          <p className="r-fine">
+            {coffee ? 'Extras are added at the counter. Prices may vary by branch.' : 'Prices may vary by branch.'}
+          </p>
         </article>
       </div>
+
+      {coffee && !empty && (
+        <section className="card-box field dining">
+          <h2 id="h-dining">
+            For here or to go? <span className="muted">They'll ask</span>
+          </h2>
+          <div className="seg" role="group" aria-labelledby="h-dining">
+            <button className={dining === 'here' ? 'on' : ''} aria-pressed={dining === 'here'} onClick={() => onDining('here')}>
+              For here
+              <small>dine in</small>
+            </button>
+            <button className={dining === 'to-go' ? 'on' : ''} aria-pressed={dining === 'to-go'} onClick={() => onDining('to-go')}>
+              To go
+              <small>take out</small>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {coffee && menu.tips && menu.tips.length > 0 && (
+        <details className="card-box tips">
+          <summary>
+            <span className="tips-text">
+              <strong>first time? what happens at the counter</strong>
+              <span>{menu.tips.length} quick tips · tap to read</span>
+            </span>
+            <span className="tips-open" aria-hidden="true">
+              <Icon name="chevron" size={18} />
+            </span>
+          </summary>
+          <ol>
+            {menu.tips.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
+        </details>
+      )}
 
       <footer className="dock">
         <div className="dock-inner">

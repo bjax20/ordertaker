@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { Icon } from '../components/Icon'
-import { cashierRows, iceLabel, sugarLabel, WHITE_PEARL_SWAP } from '../lib/order'
-import type { OrderLine } from '../lib/types'
+import { coffeeRows } from '../lib/coffee'
+import { cashierRows, iceLabel, isCoffeeLine, isCoffeeMenu, sugarLabel, WHITE_PEARL_SWAP } from '../lib/order'
+import type { CoffeeLine, CoffeeMenu, Dining, OrderLine, StoreMenu, TeaLine } from '../lib/types'
 
 interface Props {
+  menu: StoreMenu
   lines: OrderLine[]
+  dining?: Dining
   onEdit: () => void
   onFinish: () => void
 }
@@ -34,9 +37,48 @@ function useWakeLock() {
   }, [])
 }
 
-export function CashierCard({ lines, onEdit, onFinish }: Props) {
+/** Coffee shop rows: size, hot/iced and drink as it's said, then the extras, then the names for the cups. */
+function CoffeeRows({ menu, lines }: { menu: CoffeeMenu; lines: CoffeeLine[] }) {
+  return (
+    <ol className="rows">
+      {coffeeRows(menu, lines).map((r) => (
+        <li key={r.key}>
+          <span className="qty num">{r.qty}×</span>
+          <div className="row-body">
+            <div className="name">{r.title}</div>
+            {r.extras.length > 0 && <div className="opts">{r.extras.join(' · ')}</div>}
+            <div className="tops">Name: {r.names.join(', ')}</div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function TeaRows({ lines }: { lines: TeaLine[] }) {
+  return (
+    <ol className="rows">
+      {cashierRows(lines).map((r) => (
+        <li key={r.key}>
+          <span className="qty num">{r.qty}×</span>
+          <div className="row-body">
+            <div className="name">
+              {r.size === 'LRG' ? 'LARGE' : 'REGULAR'} {r.drink}
+            </div>
+            <div className="opts">
+              {sugarLabel(r.sugar)} · {iceLabel(r.ice)}
+            </div>
+            {r.whitePearl && <div className="tops">{WHITE_PEARL_SWAP}</div>}
+            {r.toppings.length > 0 && <div className="tops">+ {r.toppings.join(', ')}</div>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export function CashierCard({ menu, lines, dining, onEdit, onFinish }: Props) {
   useWakeLock()
-  const rows = cashierRows(lines)
   // Sideways is drawn with CSS (no fullscreen, so no browser banner); tap Rotate again to undo.
   const [sideways, setSideways] = useState(false)
 
@@ -45,24 +87,13 @@ export function CashierCard({ lines, onEdit, onFinish }: Props) {
       {/* One big receipt for the cashier: plain high-contrast text, in the order they key it into the till. */}
       <div className="card-inner">
         <article className="till">
-          <ol className="rows">
-            {rows.map((r) => (
-              <li key={r.key}>
-                <span className="qty num">{r.qty}×</span>
-                <div className="row-body">
-                  <div className="name">
-                    {r.size === 'LRG' ? 'LARGE' : 'REGULAR'} {r.drink}
-                  </div>
-                  <div className="opts">
-                    {sugarLabel(r.sugar)} · {iceLabel(r.ice)}
-                  </div>
-                  {r.whitePearl && <div className="tops">{WHITE_PEARL_SWAP}</div>}
-                  {r.toppings.length > 0 && <div className="tops">+ {r.toppings.join(', ')}</div>}
-                </div>
-              </li>
-            ))}
-          </ol>
+          {isCoffeeMenu(menu) ? (
+            <CoffeeRows menu={menu} lines={lines.filter(isCoffeeLine)} />
+          ) : (
+            <TeaRows lines={lines.filter((l): l is TeaLine => !isCoffeeLine(l))} />
+          )}
 
+          {dining && <p className="dining-line">{dining === 'here' ? 'FOR HERE (dine in)' : 'TO GO (take out)'}</p>}
           <footer className="overall">
             <span className="mono">OVERALL</span>
             <strong>

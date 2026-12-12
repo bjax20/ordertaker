@@ -40,10 +40,19 @@ const CUBES = [
 const CUBE_COUNT: Record<string, number> = { 'More Ice': 4, Normal: 3, 'Less Ice': 2, 'No Ice': 0 }
 const STEAM = ['M14 4c-3-3 3-5 0-9', 'M20 4c-3-3 3-5 0-9', 'M26 4c-3-3 3-5 0-9']
 
-/** Ice: fewer cubes as it gets less icy; Warm and Hot show steam instead. */
-export function IceCup({ level }: { level: string }) {
+/**
+ * Ice: fewer cubes as it gets less icy; Warm and Hot show steam instead.
+ * steamLines (1–3) overrides the steam, for shops with more than two heat levels.
+ */
+export function IceCup({ level, steamLines }: { level: string; steamLines?: number }) {
   const cubes = CUBE_COUNT[level] ?? 0
-  const steam = level === 'Hot' ? STEAM : level === 'Warm' ? [STEAM[1]] : []
+  const steam =
+    steamLines === 1 ? [STEAM[1]]
+    : steamLines === 2 ? [STEAM[0], STEAM[2]]
+    : steamLines === 3 ? STEAM
+    : level === 'Hot' ? STEAM
+    : level === 'Warm' ? [STEAM[1]]
+    : []
   return (
     <Cup fillTop={18}>
       {CUBES.slice(0, cubes).map((c, i) => (

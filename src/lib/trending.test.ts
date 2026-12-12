@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { getStore } from '../stores'
 import { allowedIce, availableSizes, cashierRows, findItem, MAX_TOPPINGS, trendingPrice, trendTier } from './order'
-import type { OrderLine } from './types'
+import type { TeaLine, TeaMenu } from './types'
 
-const menu = getStore('coco-ph')
+const menu = getStore('coco-ph') as TeaMenu
 const trending = menu.trending!.orders
 
 describe('trending orders', () => {
@@ -48,7 +48,7 @@ describe('trending orders', () => {
 })
 
 describe('pearl swap', () => {
-  const line = (whitePearl?: boolean): OrderLine => ({
+  const line = (whitePearl?: boolean): TeaLine => ({
     id: Math.random().toString(36),
     person: 'Ana',
     category: 'Milk Tea',

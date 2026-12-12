@@ -28,6 +28,8 @@ Milk tea shops like CoCo have a lot of options per drink: size, sugar level, ice
 
 Menus live in [`src/stores/`](src/stores). Copy `coco-ph.json`, edit it, and register it in `src/stores/index.ts`.
 
+There are two kinds of menu. Milk tea shops (`coco-ph.json`) have sizes, sugar, ice and toppings. Coffee shops (`starbucks-ph.json`, `"style": "coffee"`) have hot/iced/blended, Tall/Grande/Venti and optional extras (milk, shots, syrup, whip), and their cashier card shows the name for each cup and "for here / to go". The Starbucks file's `notes` say where its data came from.
+
 When a cashier says "can't do that," add a rule:
 
 ```json

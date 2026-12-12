@@ -14,13 +14,14 @@ interface Props {
   order: Order | null
   onStart: (storeId: string) => void
   onResume: () => void
+  onAbout: () => void
 }
 
 function drinkCount(n: number) {
   return `${n} drink${n === 1 ? '' : 's'}`
 }
 
-export function Home({ order, onStart, onResume }: Props) {
+export function Home({ order, onStart, onResume, onAbout }: Props) {
   const current = order ? getStore(order.storeId) : null
   const hasDrinks = (order?.lines.length ?? 0) > 0
 
@@ -104,7 +105,7 @@ export function Home({ order, onStart, onResume }: Props) {
               </span>
               <span className="shop-text">
                 <strong>more shops brewing.</strong>
-                <span>only coco milktea for now. i couldn't wait to use it myself. more shops later!</span>
+                <span>coco and starbucks for now. more shops later!</span>
               </span>
             </li>
           </ul>
@@ -115,6 +116,9 @@ export function Home({ order, onStart, onResume }: Props) {
 
       <footer className="foot">
         {/* <TipJar /> */}
+        <button className="foot-link" onClick={onAbout}>
+          about · send feedback
+        </button>
         <InstallLink />
         <p>free · no sign-up · not affiliated with any shop · menus and prices may vary by branch</p>
       </footer>

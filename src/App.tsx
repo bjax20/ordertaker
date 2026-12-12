@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { Toast } from './components/Toast'
 import { playAdded } from './lib/sound'
+import { isCoffeeLine, isCoffeeMenu } from './lib/order'
 import { loadOrder, newOrder, saveOrder } from './lib/storage'
 import type { Order, OrderLine } from './lib/types'
 import { getStore } from './stores'
+import { About } from './screens/About'
 import { CashierCard } from './screens/CashierCard'
+import { CoffeePicker } from './screens/CoffeePicker'
 import { DrinkPicker } from './screens/DrinkPicker'
 import { Home } from './screens/Home'
 import { OrderList } from './screens/OrderList'
 // Split bill is switched off for now; src/screens/SplitBill.tsx is kept to bring it back.
 
-type Screen = { name: 'home' } | { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' }
+type Screen = { name: 'home' } | { name: 'about' } | { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' }
 
 /** A short confirmation at the bottom; carries the removed drink when it can be undone. */
 interface Notice {
@@ -37,7 +40,7 @@ export default function App() {
   // The phone's back button (and swipe-back) steps back one screen instead of leaving the site.
   // While off the home screen there is one extra history entry; pressing back pops it and we
   // move back a screen ourselves. Leaving to home with the app's own buttons pops it quietly.
-  const atHome = !order || screen.name === 'home'
+  const atHome = screen.name === 'home' || (!order && screen.name !== 'about')
   useEffect(() => {
     const guarded = history.state?.ordertaker === true
     if (!atHome && !guarded) history.pushState({ ordertaker: true }, '')
@@ -46,7 +49,8 @@ export default function App() {
 
   /** What the phone's back button does on each screen: the same as that screen's own back/close button. */
   const onPhoneBack = useEffectEvent(() => {
-    if (screen.name === 'pick') setScreen({ name: 'list' })
+    if (screen.name === 'about') setScreen({ name: 'home' })
+    else if (screen.name === 'pick') setScreen({ name: 'list' })
     else if (screen.name === 'card') {
       setOrder((o) => o && { ...o, locked: false })
       setScreen({ name: 'list' })
@@ -61,6 +65,8 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPhoneBack)
   }, [])
 
+  if (screen.name === 'about') return <About onBack={() => setScreen({ name: 'home' })} />
+
   if (!order || screen.name === 'home') {
     return (
       <Home
@@ -71,6 +77,7 @@ export default function App() {
           setScreen({ name: 'list' })
         }}
         onResume={() => setScreen(order?.locked ? { name: 'card' } : { name: 'list' })}
+        onAbout={() => setScreen({ name: 'about' })}
       />
     )
   }
@@ -130,10 +137,20 @@ export default function App() {
 
   switch (screen.name) {
     case 'pick':
+      if (isCoffeeMenu(menu)) {
+        return (
+          <CoffeePicker
+            menu={menu}
+            editing={screen.editing && isCoffeeLine(screen.editing) ? screen.editing : undefined}
+            onSave={saveLines}
+            onCancel={() => setScreen({ name: 'list' })}
+          />
+        )
+      }
       return (
         <DrinkPicker
           menu={menu}
-          editing={screen.editing}
+          editing={screen.editing && !isCoffeeLine(screen.editing) ? screen.editing : undefined}
           onSave={saveLines}
           onCancel={() => setScreen({ name: 'list' })}
         />
@@ -141,7 +158,9 @@ export default function App() {
     case 'card':
       return (
         <CashierCard
+          menu={menu}
           lines={order.lines}
+          dining={order.dining}
           onEdit={() => {
             update({ locked: false })
             setScreen({ name: 'list' })
@@ -174,6 +193,8 @@ export default function App() {
               setScreen({ name: 'card' })
             }}
             onCancel={clearOrder}
+            dining={order.dining}
+            onDining={(dining) => update({ dining })}
             onHome={() => {
               setNotice(null)
               setPrintedIds([])

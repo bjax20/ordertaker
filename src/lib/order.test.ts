@@ -11,11 +11,11 @@ import {
   splitBill,
   splitBillText,
 } from './order'
-import type { OrderLine } from './types'
+import type { TeaLine, TeaMenu } from './types'
 
-const menu = getStore('coco-ph')
+const menu = getStore('coco-ph') as TeaMenu
 
-const line = (over: Partial<OrderLine>): OrderLine => ({
+const line = (over: Partial<TeaLine>): TeaLine => ({
   id: Math.random().toString(36),
   person: 'Ana',
   category: 'Milk Tea',

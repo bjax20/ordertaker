@@ -53,7 +53,7 @@ export function About({ onBack }: Props) {
       return
     }
     if (!token) {
-      setError(navigator.onLine ? 'one sec, still checking you are not a bot. tap send again.' : ERRORS.offline)
+      setError(navigator.onLine ? "one sec, still checking you're not a bot. tap send again." : ERRORS.offline)
       setStatus('error')
       return
     }
@@ -77,32 +77,15 @@ export function About({ onBack }: Props) {
         <button className="round" onClick={onBack} aria-label="Back">
           <Icon name="back" size={20} />
         </button>
-        <span className="bar-title">about</span>
+        <span className="bar-title">feedback</span>
         <span className="round-spacer" />
       </header>
-
-      <article className="about-note">
-        <h1 className="display-3">Why I made this.</h1>
-        <p>
-          Ordering milk tea for a group always went the same way for me. Everyone tells you what they want, you try to
-          remember all of it, and at the counter you recite it like a speech. Somewhere in the middle, a sugar level or a
-          topping gets lost.
-        </p>
-        <p>
-          So I made the thing I wanted: put everyone's order down once, then just show it to the cashier. No sign-up,
-          and it works offline.
-        </p>
-        <p>
-          It's just me working on this. It's free, and it's not connected to any of the shops.
-        </p>
-        <p className="about-sign">— the person who made this</p>
-      </article>
 
       <section className="card-box about-form" aria-labelledby="h-feedback">
         {status === 'sent' ? (
           <div className="about-sent" role="status">
-            <h2 id="h-feedback">Thank you.</h2>
-            <p>got it. I read every message.</p>
+            <h2 id="h-feedback">thank you.</h2>
+            <p>got it. i read every message.</p>
             <button
               className="pill ghost small"
               onClick={() => {
@@ -115,8 +98,8 @@ export function About({ onBack }: Props) {
           </div>
         ) : (
           <form onSubmit={send}>
-            <h2 id="h-feedback">Tell me what you think.</h2>
-            <p className="hint">A bug, a missing drink or shop, a wrong price, or just an idea. I read every message.</p>
+            <h2 id="h-feedback">tell me what you think.</h2>
+            <p className="hint">a bug, a missing drink or shop, a wrong price, or just an idea. i read every message.</p>
 
             <div className="chips" role="group" aria-label="What is it about?">
               {FEEDBACK_KINDS.map((k) => (
@@ -153,7 +136,7 @@ export function About({ onBack }: Props) {
             </div>
 
             <label className="about-label" htmlFor="fb-contact">
-              Want a reply? <span className="muted">Optional</span>
+              want a reply? <span className="muted">optional</span>
             </label>
             <input
               id="fb-contact"
@@ -178,6 +161,47 @@ export function About({ onBack }: Props) {
           </form>
         )}
       </section>
+
+      {/* The story, folded: the form comes first, this is an optional read. */}
+      <details className="card-box tips about-story">
+        <summary>
+          <span className="tips-text">
+            <strong>why i made this</strong>
+            <span>a short story · tap to read</span>
+          </span>
+          <span className="tips-open" aria-hidden="true">
+            <Icon name="chevron" size={18} />
+          </span>
+        </summary>
+        <div className="about-note">
+          <p>
+            my girlfriend, her sister and i went to sm nuvali since it had just opened. after lunch we went looking for
+            dessert and found coco. it was only my second time trying it. it's all over tiktok, and we wanted to try more
+            flavors and customizations.
+          </p>
+          <p>
+            i was ordering for all of us. the line was long and slow, because people were customizing their drinks right in
+            front of the cashier. i stood there for 30 minutes, getting anxious. there was a lot to remember, and saying my
+            order out loud felt like giving a presentation.
+          </p>
+          <p>
+            so i asked my girlfriend to send me the tiktok screenshots. i said part of the order, and for the rest i just
+            showed the cashier the screenshots so she could type it in.
+          </p>
+          <p>
+            it made me wonder if other customers do this too. what if everyone built their order while waiting in line, then
+            just showed it at the counter? maybe the line would move faster too.
+          </p>
+          <p>
+            i don't want to overexplain myself or my order. i just want to show up, show my phone and pay.
+          </p>
+          <p>
+            i'm not affiliated with any of the shops here. i'm just an independent customer who wants ordering to feel a
+            little less stressful.
+          </p>
+          <p className="about-sign">— the person who made this</p>
+        </div>
+      </details>
     </main>
   )
 }

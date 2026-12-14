@@ -116,10 +116,12 @@ export function Home({ order, onStart, onResume, onAbout }: Props) {
 
       <footer className="foot">
         {/* <TipJar /> */}
-        <button className="foot-link" onClick={onAbout}>
-          about · send feedback
-        </button>
-        <InstallLink />
+        <div className="foot-links">
+          <InstallLink />
+          <button className="foot-link" onClick={onAbout}>
+            send feedback
+          </button>
+        </div>
         <p>free · no sign-up · not affiliated with any shop · menus and prices may vary by branch</p>
       </footer>
     </div>

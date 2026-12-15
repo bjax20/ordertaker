@@ -177,3 +177,16 @@ export function lineSummary(menu: StoreMenu, l: OrderLine): { title: string; det
   if (l.toppings.length > 0) text += ` · + ${l.toppings.join(', ')}`
   return { title: `${menu.sizes[l.size]} ${l.drink}`, details: text }
 }
+
+/** Who a drink is for when no name is typed: the person holding the phone. */
+export const ME = 'Me'
+
+/** "your" for the person holding the phone, else "Ana's". */
+export function whose(person: string): string {
+  return person === ME ? 'your' : `${person}'s`
+}
+
+/** "you" for the person holding the phone, else "Ana". */
+export function forWhom(person: string): string {
+  return person === ME ? 'you' : person
+}

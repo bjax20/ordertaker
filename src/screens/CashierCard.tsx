@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { Icon } from '../components/Icon'
 import { coffeeRows } from '../lib/coffee'
-import { cashierRows, iceLabel, isCoffeeLine, isCoffeeMenu, sugarLabel, WHITE_PEARL_SWAP } from '../lib/order'
+import { cashierRows, iceLabel, isCoffeeLine, isCoffeeMenu, ME, sugarLabel, WHITE_PEARL_SWAP } from '../lib/order'
 import type { CoffeeLine, CoffeeMenu, Dining, OrderLine, StoreMenu, TeaLine } from '../lib/types'
 
 interface Props {
@@ -41,16 +41,20 @@ function useWakeLock() {
 function CoffeeRows({ menu, lines }: { menu: CoffeeMenu; lines: CoffeeLine[] }) {
   return (
     <ol className="rows">
-      {coffeeRows(menu, lines).map((r) => (
-        <li key={r.key}>
-          <span className="qty num">{r.qty}×</span>
-          <div className="row-body">
-            <div className="name">{r.title}</div>
-            {r.extras.length > 0 && <div className="opts">{r.extras.join(' · ')}</div>}
-            <div className="tops">Name: {r.names.join(', ')}</div>
-          </div>
-        </li>
-      ))}
+      {coffeeRows(menu, lines).map((r) => {
+        // "Me" means no name was given: leave it off and the cashier asks, as usual.
+        const names = r.names.filter((n) => n !== ME)
+        return (
+          <li key={r.key}>
+            <span className="qty num">{r.qty}×</span>
+            <div className="row-body">
+              <div className="name">{r.title}</div>
+              {r.extras.length > 0 && <div className="opts">{r.extras.join(' · ')}</div>}
+              {names.length > 0 && <div className="tops">Name: {names.join(', ')}</div>}
+            </div>
+          </li>
+        )
+      })}
     </ol>
   )
 }

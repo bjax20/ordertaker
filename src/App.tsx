@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Toast } from './components/Toast'
 import { playAdded } from './lib/sound'
-import { isCoffeeLine, isCoffeeMenu } from './lib/order'
-import { loadOrder, newOrder, saveOrder } from './lib/storage'
+import { forWhom, isCoffeeLine, isCoffeeMenu, ME, whose } from './lib/order'
+import { loadNames, loadOrder, newOrder, rememberName, saveOrder } from './lib/storage'
 import type { Order, OrderLine } from './lib/types'
 import { getStore } from './stores'
 import { About } from './screens/About'
@@ -107,18 +107,23 @@ export default function App() {
 
   const menu = getStore(order.storeId)
   const update = (patch: Partial<Order>) => setOrder({ ...order, ...patch })
+  // One-tap names: who's on this order first, then names used before (any case counts once).
+  const names = [...order.lines.map((l) => l.person), ...loadNames()].filter(
+    (n, i, all) => n !== ME && all.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i,
+  )
 
   /** One edited line, or one or more new copies of the same drink. */
   const saveLines = (saved: OrderLine[]) => {
     const [line] = saved
     const exists = order.lines.some((l) => l.id === line.id)
+    if (line.person !== ME) rememberName(line.person)
     update({ lines: exists ? order.lines.map((l) => (l.id === line.id ? line : l)) : [...order.lines, ...saved] })
     setNotice({
       message: exists
-        ? `Saved ${line.person}'s drink.`
+        ? `Saved ${whose(line.person)} drink.`
         : saved.length > 1
-          ? `Added ${saved.length} drinks for ${line.person}.`
-          : `Added ${line.person}'s drink.`,
+          ? `Added ${saved.length} drinks for ${forWhom(line.person)}.`
+          : `Added ${whose(line.person)} drink.`,
     })
     if (!exists) playAdded(saved.length)
     setPrintedIds(saved.map((l) => l.id))
@@ -129,7 +134,7 @@ export default function App() {
     const index = order.lines.findIndex((l) => l.id === id)
     if (index < 0) return
     const line = order.lines[index]
-    setNotice({ message: `Removed ${line.person}'s ${line.drink}`, removed: { line, index } })
+    setNotice({ message: `Removed ${whose(line.person)} ${line.drink}`, removed: { line, index } })
     update({ lines: order.lines.filter((l) => l.id !== id) })
   }
 
@@ -170,6 +175,7 @@ export default function App() {
           <CoffeePicker
             menu={menu}
             editing={screen.editing && isCoffeeLine(screen.editing) ? screen.editing : undefined}
+            names={names}
             onSave={saveLines}
             onCancel={() => setScreen({ name: 'list' })}
           />
@@ -179,6 +185,7 @@ export default function App() {
         <DrinkPicker
           menu={menu}
           editing={screen.editing && !isCoffeeLine(screen.editing) ? screen.editing : undefined}
+          names={names}
           onSave={saveLines}
           onCancel={() => setScreen({ name: 'list' })}
         />

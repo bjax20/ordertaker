@@ -1,6 +1,6 @@
 import { ConfirmButton } from '../components/ConfirmButton'
 import { Icon } from '../components/Icon'
-import { isCoffeeMenu, linePrice, lineSummary, peso, splitBill } from '../lib/order'
+import { isCoffeeMenu, linePrice, lineSummary, peso, splitBill, whose } from '../lib/order'
 import type { Dining, OrderLine, StoreMenu } from '../lib/types'
 
 interface Props {
@@ -120,12 +120,12 @@ export function OrderList(props: Props) {
                   <div className="r-line">
                     {/* Named by what it shows (so voice control can say it), with "Edit" for screen readers. */}
                     <button className="r-line-body" onClick={() => onEdit(l)} data-line-id={l.id}>
-                      <span className="sr-only">Edit {l.person}'s drink: </span>
+                      <span className="sr-only">Edit {whose(l.person)} drink: </span>
                       <strong>{title}</strong>
                       <span>{details || (coffee ? 'As it comes' : '')}</span>
                     </button>
                     <span className="r-price mono">{peso(linePrice(menu, l))}</span>
-                    <button className="r-remove" aria-label={`Remove ${l.person}'s ${l.drink}`} onClick={() => onDelete(l.id)}>
+                    <button className="r-remove" aria-label={`Remove ${whose(l.person)} ${l.drink}`} onClick={() => onDelete(l.id)}>
                       <Icon name="trash" size={17} />
                     </button>
                   </div>

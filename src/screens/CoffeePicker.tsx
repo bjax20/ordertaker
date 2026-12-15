@@ -1,28 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { IceCup } from '../components/CupIcon'
 import { Icon } from '../components/Icon'
+import { NameField } from '../components/NameField'
 import { SugarSlider } from '../components/SugarSlider'
 import { coffeePrice, drinkTemps, extraGroups, findCoffee, keepExtras, noCoffee, pickPrice, setGroupChoice, sortExtras, toggleExtra } from '../lib/coffee'
 import { newId } from '../lib/id'
 import { playIce, playSugar } from '../lib/sound'
-import { availability, availabilityHint, AVAILABILITY_TAG, peso, trendTier } from '../lib/order'
+import { availability, availabilityHint, AVAILABILITY_TAG, ME, peso, trendTier } from '../lib/order'
 import type { CoffeeLine, CoffeeMenu, CoffeePick, CoffeeSize, ExtraGroup, Temp } from '../lib/types'
 
 interface Props {
   menu: CoffeeMenu
   editing?: CoffeeLine
+  /** Names to offer as one-tap buttons. */
+  names: string[]
   /** One line when editing; when adding, one line per copy. */
   onSave: (lines: CoffeeLine[]) => void
   onCancel: () => void
 }
 
-type Field = 'name' | 'drink' | 'temp' | 'size'
-const FIELDS: Field[] = ['name', 'drink', 'temp', 'size']
+// The name is optional (blank means "Me": the cashier just asks), so it isn't one of the steps.
+type Field = 'drink' | 'temp' | 'size'
+const FIELDS: Field[] = ['drink', 'temp', 'size']
 const MAX_QTY = 10
 const TEMPS: Temp[] = ['Hot', 'Iced', 'Blended']
 
 const NEEDS: Record<Field, string> = {
-  name: 'Type a name for the cup',
   drink: 'Pick a drink',
   temp: 'Pick hot or iced',
   size: 'Pick a size',
@@ -55,7 +58,7 @@ const CUPS: Record<string, { option: string | null; short: string; look: string;
 const covers = (g: ExtraGroup, steps: { option: string | null }[]) =>
   g.options.every((o) => steps.some((s) => s.option === o))
 
-export function CoffeePicker({ menu, editing, onSave, onCancel }: Props) {
+export function CoffeePicker({ menu, editing, names, onSave, onCancel }: Props) {
   const [person, setPerson] = useState(editing?.person ?? '')
   const [category, setCategory] = useState(editing?.category ?? menu.categories[0].name)
   const [tab, setTab] = useState(category)
@@ -119,7 +122,6 @@ export function CoffeePicker({ menu, editing, onSave, onCancel }: Props) {
     setTemp(p.temp)
     setSize(p.size)
     setExtras(p.extras)
-    if (!person.trim()) nameRef.current?.focus()
   }
 
   const clearDrink = () => {
@@ -140,7 +142,6 @@ export function CoffeePicker({ menu, editing, onSave, onCancel }: Props) {
     sameExtras(p.extras, extras)
 
   const filled: Record<Field, boolean> = {
-    name: !!person.trim(),
     drink: !!drink && (!item?.variants || !!variant),
     temp: !!temp,
     size: !!size,
@@ -151,7 +152,6 @@ export function CoffeePicker({ menu, editing, onSave, onCancel }: Props) {
   const showMissing = () => {
     setNudges((n) => n + 1)
     const first = missing[0]
-    if (first === 'name') nameRef.current?.focus({ preventScroll: true })
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     document
       .getElementById(`h-${first}`)
@@ -166,7 +166,7 @@ export function CoffeePicker({ menu, editing, onSave, onCancel }: Props) {
     const line = (id: string): CoffeeLine => ({
       kind: 'coffee',
       id,
-      person: person.trim(),
+      person: person.trim() || ME,
       category,
       drink: drink!,
       ...(variant ? { variant } : {}),
@@ -262,26 +262,14 @@ export function CoffeePicker({ menu, editing, onSave, onCancel }: Props) {
         </section>
       )}
 
-      <section className="card-box field">
-        <h2 id="h-name">
-          {step('name')}
-          <label htmlFor="person">Name for the cup</label>
-        </h2>
-        {hint('name')}
-        <input
-          ref={nameRef}
-          id="person"
-          value={person}
-          onChange={(e) => setPerson(e.target.value)}
-          placeholder="e.g. Ana"
-          aria-invalid={flagged('name') || undefined}
-          autoComplete="off"
-          autoCapitalize="words"
-          enterKeyHint="done"
-          maxLength={24}
-        />
-        <p className="hint">The cashier asks for it, and the barista calls it when the drink is ready.</p>
-      </section>
+      <NameField
+        label="Name for the cup"
+        value={person}
+        onChange={setPerson}
+        names={names}
+        inputRef={nameRef}
+        hint="The barista calls it when the drink is ready. Blank is fine: the cashier will ask."
+      />
 
       <section className="card-box field">
         {label('drink', 'Drink')}

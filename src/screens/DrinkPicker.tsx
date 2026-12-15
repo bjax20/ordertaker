@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IceCup } from '../components/CupIcon'
+import { NameField } from '../components/NameField'
 import { SugarSlider } from '../components/SugarSlider'
 import { Icon } from '../components/Icon'
 import { newId } from '../lib/id'
@@ -15,6 +16,7 @@ import {
   isTrending,
   linePrice,
   MAX_TOPPINGS,
+  ME,
   peso,
   trendingPrice,
   trendTier,
@@ -24,26 +26,28 @@ import type { SizeCode, TeaLine, TeaMenu, TrendingOrder } from '../lib/types'
 interface Props {
   menu: TeaMenu
   editing?: TeaLine
+  /** Names to offer as one-tap buttons. */
+  names: string[]
   /** One line when editing; when adding, one line per copy (each its own drink, so each can be edited or removed alone). */
   onSave: (lines: TeaLine[]) => void
   onCancel: () => void
 }
 
-type Field = 'name' | 'drink' | 'size' | 'sugar' | 'ice'
-const FIELDS: Field[] = ['name', 'drink', 'size', 'sugar', 'ice']
+// The name is optional (blank means "Me"), so it isn't one of the steps.
+type Field = 'drink' | 'size' | 'sugar' | 'ice'
+const FIELDS: Field[] = ['drink', 'size', 'sugar', 'ice']
 /** What to tell someone who taps the gray button with this field still empty. */
 /** Most copies of one drink added in a single tap. */
 const MAX_QTY = 10
 
 const NEEDS: Record<Field, string> = {
-  name: 'Type a name',
   drink: 'Pick a drink',
   size: 'Pick a size',
   sugar: 'Pick a sugar level',
   ice: 'Pick an ice level',
 }
 
-export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
+export function DrinkPicker({ menu, editing, names, onSave, onCancel }: Props) {
   const [person, setPerson] = useState(editing?.person ?? '')
   const [category, setCategory] = useState(editing?.category ?? menu.categories[0].name)
   const [tab, setTab] = useState(category)
@@ -110,7 +114,6 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
     setIce(t.ice)
     setToppings(t.toppings)
     setWhitePearl(!!t.whitePearl)
-    if (!person.trim()) nameRef.current?.focus()
   }
 
   /** Back to a blank drink (the name stays), e.g. after tapping a selected trending card again. */
@@ -138,7 +141,6 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
     )
 
   const filled: Record<Field, boolean> = {
-    name: !!person.trim(),
     drink: !!drink,
     size: !!size,
     sugar: sugar !== null,
@@ -152,9 +154,6 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
   const showMissing = () => {
     setNudges((n) => n + 1)
     const first = missing[0]
-    if (first === 'name') {
-      nameRef.current?.focus({ preventScroll: true })
-    }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     document
       .getElementById(`h-${first}`)
@@ -168,7 +167,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
     if (!ready) return showMissing()
     const line = (id: string): TeaLine => ({
       id,
-      person: person.trim(),
+      person: person.trim() || ME,
       category,
       drink: drink!,
       size: size!,
@@ -280,25 +279,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
         </section>
       )}
 
-      <section className="card-box field">
-        <h2 id="h-name">
-          {step('name')}
-          <label htmlFor="person">Who's it for?</label>
-        </h2>
-        {hint('name')}
-        <input
-          ref={nameRef}
-          id="person"
-          value={person}
-          onChange={(e) => setPerson(e.target.value)}
-          placeholder="e.g. Ana"
-          aria-invalid={flagged('name') || undefined}
-          autoComplete="off"
-          autoCapitalize="words"
-          enterKeyHint="done"
-          maxLength={24}
-        />
-      </section>
+      <NameField label="Who's it for?" value={person} onChange={setPerson} names={names} inputRef={nameRef} />
 
       <section className="card-box field">
         {label('drink', 'Drink')}

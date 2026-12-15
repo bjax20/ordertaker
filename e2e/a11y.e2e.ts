@@ -116,3 +116,24 @@ test('the add button is never announced as disabled', async ({ page }) => {
   await page.getByRole('button', { name: /add a drink/i }).first().click()
   await expect(page.getByRole('button', { name: /^add/ }).last()).not.toHaveAttribute('aria-disabled')
 })
+
+test('no name needed: a blank name is "your drink", and used names become one-tap buttons', async ({ page }) => {
+  await fresh(page)
+  await page.getByRole('button', { name: /coco/i }).first().click()
+  await page.getByRole('button', { name: /add a drink/i }).first().click()
+  await fillTea(page, '')
+  await page.getByRole('button', { name: /^add/ }).last().click()
+  await expect(page.getByRole('status')).toHaveText(/added your drink/i)
+  await expect(page.getByRole('button', { name: /edit your drink/i })).toBeVisible()
+
+  // A named drink, then the next drink offers that name without typing.
+  await page.getByRole('button', { name: /add a drink/i }).first().click()
+  await fillTea(page, 'Ana')
+  await page.getByRole('button', { name: /^add/ }).last().click()
+  await page.getByRole('button', { name: /add a drink/i }).first().click()
+  const ana = page.getByRole('group', { name: /names used before/i }).getByRole('button', { name: 'Ana' })
+  await ana.click()
+  await expect(ana).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel(/who's it for/i)).toHaveValue('Ana')
+  await expectNoViolations(page, 'tea picker with name buttons')
+})

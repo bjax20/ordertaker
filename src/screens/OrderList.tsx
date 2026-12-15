@@ -118,7 +118,9 @@ export function OrderList(props: Props) {
                   onAnimationEnd={(e) => e.animationName === 'ink' && onPrinted()}
                 >
                   <div className="r-line">
-                    <button className="r-line-body" onClick={() => onEdit(l)} aria-label={`Edit ${l.person}'s ${l.drink}`}>
+                    {/* Named by what it shows (so voice control can say it), with "Edit" for screen readers. */}
+                    <button className="r-line-body" onClick={() => onEdit(l)} data-line-id={l.id}>
+                      <span className="sr-only">Edit {l.person}'s drink: </span>
                       <strong>{title}</strong>
                       <span>{details || (coffee ? 'As it comes' : '')}</span>
                     </button>

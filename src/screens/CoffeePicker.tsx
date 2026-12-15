@@ -470,7 +470,8 @@ export function CoffeePicker({ menu, editing, onSave, onCancel }: Props) {
               </button>
             </div>
           )}
-          <button className={`pill primary grow ${ready ? '' : 'waiting'}`} onClick={submit} aria-disabled={!ready}>
+          {/* Not aria-disabled: a screen reader would call it "dimmed" and nobody would try the tap that explains. */}
+          <button className={`pill primary grow ${ready ? '' : 'waiting'}`} onClick={submit}>
             {editing ? 'save drink' : qty > 1 ? `add ${qty}` : 'add'}
             {price !== null && <span className="price-tag num">{peso(price)}</span>}
           </button>

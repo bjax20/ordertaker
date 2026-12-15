@@ -86,6 +86,7 @@ export function CashierCard({ menu, lines, dining, onEdit, onFinish }: Props) {
     <main className={`card ${sideways ? 'sideways' : ''}`}>
       {/* One big receipt for the cashier: plain high-contrast text, in the order they key it into the till. */}
       <div className="card-inner">
+        <h1 className="sr-only">Show this to the cashier</h1>
         <article className="till">
           {isCoffeeMenu(menu) ? (
             <CoffeeRows menu={menu} lines={lines.filter(isCoffeeLine)} />

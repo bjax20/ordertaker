@@ -34,3 +34,7 @@ assets/gcash_qr_code.jpg
 
 # Launch video (Remotion project + recordings), kept off GitHub
 launch-video/
+
+# Playwright output
+test-results/
+playwright-report/

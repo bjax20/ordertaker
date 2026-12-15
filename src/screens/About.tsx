@@ -77,7 +77,7 @@ export function About({ onBack }: Props) {
         <button className="round" onClick={onBack} aria-label="Back">
           <Icon name="back" size={20} />
         </button>
-        <span className="bar-title">feedback</span>
+        <h1 className="bar-title">feedback</h1>
         <span className="round-spacer" />
       </header>
 

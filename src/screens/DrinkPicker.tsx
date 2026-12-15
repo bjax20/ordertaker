@@ -215,6 +215,11 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
 
   /** Short names under the ice cups; the full name shows in the heading once chosen. */
   const ICE_SHORT: Record<string, string> = { 'More Ice': 'More', Normal: 'Normal', 'Less Ice': 'Less', 'No Ice': 'None' }
+  /** Spoken name: the full name, plus the word on screen when it's not in it ("None, No ice"), for people who tap by voice. */
+  const iceName = (l: string) => {
+    const short = ICE_SHORT[l] ?? l
+    return iceLabel(l).toLowerCase().includes(short.toLowerCase()) ? iceLabel(l) : `${short}, ${iceLabel(l)}`
+  }
   const sugarName = menu.sugar_levels.find((l) => l.percent === sugar)?.name
 
   return (
@@ -390,7 +395,7 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
               key={l}
               className={ice === l ? 'on' : ''}
               aria-pressed={ice === l}
-              aria-label={iceLabel(l)}
+              aria-label={iceName(l)}
               disabled={!ices.includes(l)}
               onClick={() => {
                 setIce(l)
@@ -451,7 +456,8 @@ export function DrinkPicker({ menu, editing, onSave, onCancel }: Props) {
             </div>
           )}
           {/* Looks gray until ready but stays tappable, so a tap can point at what's missing. */}
-          <button className={`pill primary grow ${ready ? '' : 'waiting'}`} onClick={submit} aria-disabled={!ready}>
+          {/* Not aria-disabled: a screen reader would call it "dimmed" and nobody would try the tap that explains. */}
+          <button className={`pill primary grow ${ready ? '' : 'waiting'}`} onClick={submit}>
             {editing ? 'save drink' : qty > 1 ? `add ${qty}` : 'add'}
             {price !== null && <span className="price-tag num">{peso(price)}</span>}
           </button>

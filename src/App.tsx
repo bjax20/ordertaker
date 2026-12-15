@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Toast } from './components/Toast'
 import { playAdded } from './lib/sound'
 import { isCoffeeLine, isCoffeeMenu } from './lib/order'
@@ -12,6 +12,18 @@ import { DrinkPicker } from './screens/DrinkPicker'
 import { Home } from './screens/Home'
 import { OrderList } from './screens/OrderList'
 // Split bill is switched off for now; src/screens/SplitBill.tsx is kept to bring it back.
+
+/** The browser tab title for each screen; screen readers read it too. */
+const TITLES: Record<Screen['name'], string> = {
+  home: 'ordertaker — group drink orders',
+  about: 'feedback · ordertaker',
+  list: 'your order · ordertaker',
+  pick: 'pick a drink · ordertaker',
+  card: 'show the cashier · ordertaker',
+}
+
+/** If the toast leaves while it has focus, focus goes to the receipt's "add a drink" line instead of being lost. */
+const focusAddLine = () => document.querySelector<HTMLElement>('.r-add')?.focus({ preventScroll: true })
 
 type Screen = { name: 'home' } | { name: 'about' } | { name: 'list' } | { name: 'pick'; editing?: OrderLine } | { name: 'card' }
 
@@ -33,8 +45,19 @@ export default function App() {
   useEffect(() => {
     saveOrder(order)
   }, [order])
+  // A new screen starts at the top, and focus moves to its main heading, so a screen reader says
+  // where you are instead of going quiet (the button that was focused is gone).
+  const shownScreen = useRef(screen.name)
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.title = TITLES[screen.name]
+    if (shownScreen.current === screen.name) return
+    shownScreen.current = screen.name
+    const heading = document.querySelector<HTMLElement>('main h1')
+    if (heading) {
+      heading.tabIndex = -1
+      heading.focus({ preventScroll: true })
+    }
   }, [screen.name])
 
   // The phone's back button (and swipe-back) steps back one screen instead of leaving the site.
@@ -117,6 +140,10 @@ export default function App() {
     lines.splice(removed.index, 0, removed.line)
     update({ lines })
     setNotice(null)
+    // Focus was on Undo, which is going away: put it on the drink that came back.
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`[data-line-id="${removed.line.id}"]`)?.focus({ preventScroll: true }),
+    )
   }
 
   const clearOrder = () => {
@@ -132,6 +159,7 @@ export default function App() {
       actionLabel={notice.removed ? 'Undo' : undefined}
       onAction={undoRemove}
       onDismiss={dismissToast}
+      onLeaveFocus={focusAddLine}
     />
   )
 
